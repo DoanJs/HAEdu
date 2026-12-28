@@ -21,7 +21,7 @@ export function ConnectionScreen() {
         <header className="hh-connect-brand">
           <img src="/haan-logo.png" alt="Logo Hạ An" width="88" height="88" />
           <h1>
-            Trung Tâm Can Thiệp Sớm <span>Hạ An</span>
+            Trung Tâm Hỗ Trợ và Phát Triển Giáo Dục <span>Hạ An</span>
           </h1>
           {/* <p>HAEdu · Hệ thống quản lý giáo dục</p> */}
         </header>

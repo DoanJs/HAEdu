@@ -1,0 +1,17 @@
+/* Hạ An visual identity only; no data or permissions changes. */
+:root{--ct-blue:#f5c51c;--ct-sky:#fff3ae;--ct-beige:#fffdf7;--ct-card:#fffefa;--pink:#f5c51c;--yellow:#fff3ae;--cream:#fffdf7;--line:#f1e7bb}
+.ct-shell{background:#fffdf7!important;grid-template-rows:108px 1fr}
+.ct-shell>header{background:url('/ct-wave.svg') bottom/100% 30px no-repeat,linear-gradient(105deg,#fff6c9,#fffef9 65%,#fff5ca)!important;box-shadow:none!important}
+.ct-shell .brand-mark{width:88px;height:76px;flex:none;border-radius:16px!important}
+.ct-shell .brand-mark+span{border-color:#e6b72a;color:#102653;line-height:1.12;font-size:clamp(14px,1.6vw,24px)}
+.ct-shell .brand em{display:block;font-style:normal;color:#d99a16!important;font-size:1.55em;line-height:1.05}
+.ct-shell>header:after{content:'';width:130px;height:68px;flex:none;background:url('/haan-sun.svg') center/contain no-repeat;order:1;pointer-events:none}
+.ct-shell>header .account{order:2}
+.ct-shell>aside{background:linear-gradient(#fff9dd,#fffdf5)!important}
+.ct-shell .content{background:#fffdf7!important}
+.ct-shell>aside nav a.active,.ct-shell .bottom-nav a.active,.ct-shell .primary,.ct-shell .selected,.ct-shell .sd-filter.is-selected,.hh-welcome-submit{background:linear-gradient(110deg,#ffe76a,#ffd52c)!important;color:#332600!important;border-color:#f3ce40!important}
+.ct-shell>aside nav a.active span,.ct-shell .sd-filter.is-selected svg{color:#332600!important}
+.ct-shell .garden img{border-radius:18px;mix-blend-mode:multiply}
+.ct-shell .sd-profile>div{background:#fff0a0!important}
+.hh-welcome-heading strong{color:#d99a16!important}.hh-welcome-heading img,.hh-welcome-brand img{border-radius:16px!important}
+@media(max-width:760px){.ct-shell>header:after{display:none}.ct-shell .brand-mark{width:56px;height:56px}.ct-shell .brand-mark+span{font-size:clamp(10px,2.8vw,14px)}.ct-shell .brand em{font-size:1.65em}.ct-shell .brand{min-width:0}.ct-shell .bottom-nav{background:#fffdf7 url('/ct-wave.svg') bottom/100% 12px no-repeat!important}}

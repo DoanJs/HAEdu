@@ -33,3 +33,5 @@ createRoot(document.getElementById("root")!).render(
 import "./shared/styles/phase02.css";
 
 import "./shared/styles/phase03.css";
+
+import "./shared/styles/haan-brand.css";

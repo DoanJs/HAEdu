@@ -125,7 +125,7 @@ function MaintenanceScreen({config, unavailable, retry, checking}: {config: Main
   }
   return <main className="ct-maint-screen">
     <div className="ct-maint-shell">
-      <div className="ct-maint-brand"><img src="/haan-logo.png" alt="Logo Hạ An" width={52} height={52}/><div><strong>HAEdu</strong><small>Trung Tâm Can Thiệp Sớm Hạ An</small></div></div>
+      <div className="ct-maint-brand"><img src="/haan-logo.png" alt="Logo Hạ An" width={52} height={52}/><div><strong>HAEdu</strong><small>Trung Tâm Hỗ Trợ và Phát Triển Giáo Dục Hạ An</small></div></div>
       <section className="ct-maint-card" aria-labelledby="ct-maint-heading">
         <div className="ct-maint-emblem" aria-hidden="true">{unavailable ? <AlertCircle size={44} strokeWidth={1.7}/> : <Wrench size={44} strokeWidth={1.7}/>}</div>
         <h1 id="ct-maint-heading">{unavailable ? 'Chưa kiểm tra được trạng thái hệ thống' : 'Hệ thống đang bảo trì'}</h1>

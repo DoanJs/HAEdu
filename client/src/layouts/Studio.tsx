@@ -1098,13 +1098,13 @@ export function Studio({
                 width: "100%",
                 height: "100%",
                 objectFit: "contain",
-                borderRadius: "50%",
+                borderRadius: "14px",
                 display: "block",
               }}
             />
           </span>
           <span>
-            Trung Tâm Can Thiệp Sớm <em>Hạ An</em>
+            Trung Tâm Hỗ Trợ và Phát Triển Giáo Dục <em>Hạ An</em>
           </span>
         </Link>
         {/* <div className="">
@@ -1192,12 +1192,12 @@ export function Studio({
               <img
                 src="/sidebar-children.webp"
                 alt=""
-                width={480}
-                height={439}
+                width={220}
+                height={256}
                 style={{
                   display: "block",
                   width: "100%",
-                  maxWidth: 180,
+                  maxWidth: 220,
                   height: "auto",
                   margin: "0 auto",
                   objectFit: "contain",

@@ -5,8 +5,8 @@
   "start_url": "/launcher/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#fbf3e7",
-  "theme_color": "#89750b",
+  "background_color": "#fffdf7",
+  "theme_color": "#ffd52c",
   "icons": [
     {
       "src": "/pwa-192.png",
