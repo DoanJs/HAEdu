@@ -1,0 +1,14 @@
+.assign-modal .assign-kid-search{display:flex;align-items:center;gap:8px;border:1px solid #f0ecc7;border-radius:10px;padding:0 10px;background:#fff;color:#52738e;min-width:0;flex-shrink:0;}
+.assign-modal .assign-kid-search input{flex:1;min-width:0;width:100%;border:0;background:transparent;padding:10px 0;outline:none;}
+.assign-modal .assign-kid-search:focus-within{outline:2px solid #cbad10;outline-offset:1px;}
+.assign-modal .assign-picker{min-height:0;overflow-y:auto;overflow-x:hidden;align-content:start;}
+.assign-modal .assign-picker label{min-width:0;border:1px solid transparent;cursor:pointer;}
+.assign-modal .assign-picker label.assign-kid-selected{background:#fdfbe7;border-color:#f4eeb8;}
+.assign-modal .assign-picker input[type=checkbox]{flex:0 0 auto;accent-color:#8e790c;}
+.assign-modal .assign-picker .assign-child{flex:1 1 0;min-width:0;}
+.assign-view .assign-child .hh-avatar{width:36px;height:36px;flex:0 0 36px;}
+.assign-view .assign-child-name{min-width:0;overflow-wrap:anywhere;}
+.assign-modal .assign-picker small{flex:0 0 auto;font-size:11px;}
+.assign-modal .assign-kid-empty{color:#64748b;padding:8px;margin:0;}
+.assign-modal>.toolbar{flex-shrink:0;}
+@media(max-width:480px){.assign-modal .assign-picker label{gap:7px;padding:7px;}.assign-modal .assign-picker small{max-width:65px;white-space:normal;}.assign-view .assign-child .hh-avatar{width:32px;height:32px;flex-basis:32px;}}

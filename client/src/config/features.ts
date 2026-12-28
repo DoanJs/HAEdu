@@ -1,0 +1,2 @@
+// UI feature flags. Backend permissions remain unchanged.
+export const FEATURES = { localDataCache: true, documentCache: true, attendanceCache: true, advancedCache: true, remainingCache: true, sharedRealtime: true, listenerGrace: true, instantShell: false, overnightCache: true, homeDataCache: true, fastBootstrap: true, pushNotifications: true, media: false, parentPortal: false, studentAttendance: false, substitutes: false, teachingHours: false, staffAttendance: false, finance: false, maintenanceMode: true } as const;

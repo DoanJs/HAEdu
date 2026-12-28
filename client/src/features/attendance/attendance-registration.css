@@ -1,0 +1,5 @@
+.att-modal .ct-att-registration { display:flex; align-items:center; gap:10px; padding:10px 12px; margin-bottom:12px; border:1px solid #c9e2d5; border-radius:10px; background:#edf7f0; color:#286348; }
+.att-modal .ct-att-registration > svg { flex-shrink:0; }
+.att-modal .ct-att-registration > div { display:flex; flex-direction:column; gap:3px; min-width:0; }
+.att-modal .ct-att-registration small { font-size:12px; line-height:1.4; color:#426b58; }
+.att-modal .ct-att-registration strong { font-size:15px; line-height:1.4; }

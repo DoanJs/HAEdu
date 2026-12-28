@@ -1,0 +1,21 @@
+/* Only the substitute listing, not history dialogs or teaching summary. */
+.hh-substitutes .att-grid.hh-sub-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:stretch}
+.hh-substitutes .hh-sub-grid .hh-sub-card{min-width:0;padding:12px;display:flex;flex-direction:column;gap:10px;border-radius:14px;overflow-wrap:anywhere}
+.hh-substitutes .hh-sub-grid .hh-sub-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:0}
+.hh-substitutes .hh-sub-grid .ct-att-person{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 110px}
+.hh-substitutes .hh-sub-grid .ct-att-person h3{font-size:13px;line-height:1.35;margin:0;min-width:0;overflow-wrap:anywhere}
+.hh-substitutes .hh-sub-grid .ct-att-person .hh-avatar{width:48px;height:48px;min-width:48px;min-height:48px;flex:0 0 48px;border-radius:50%;overflow:hidden;box-sizing:border-box}
+.hh-substitutes .hh-sub-grid .hh-avatar img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:50%}
+.hh-substitutes .hh-sub-grid .hh-status{font-size:11px;white-space:normal}
+.hh-substitutes .hh-sub-grid .hh-people{display:flex;flex-direction:column;gap:8px;padding:9px 0;margin:0}
+.hh-substitutes .hh-sub-grid .hh-identity{min-width:0;max-width:100%;gap:7px}
+.hh-substitutes .hh-sub-grid .hh-identity>span:last-child{min-width:0;overflow-wrap:anywhere}
+.hh-substitutes .hh-sub-grid .hh-identity strong{font-size:12px;line-height:1.35}
+.hh-substitutes .hh-sub-grid .hh-identity small,.hh-substitutes .hh-sub-grid .sub-times small{font-size:11px;line-height:1.45;white-space:normal}
+.hh-substitutes .hh-sub-grid .sub-times{display:flex;flex-direction:column;gap:4px;margin:0}
+.hh-substitutes .hh-sub-grid .att-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.hh-substitutes .hh-sub-grid .att-actions button{padding:7px 9px;font-size:12px;white-space:normal}
+.hh-substitutes .hh-sub-grid .att-actions:empty{display:none}
+@media(max-width:1100px){.hh-substitutes .att-grid.hh-sub-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:850px){.hh-substitutes .att-grid.hh-sub-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.hh-substitutes .att-grid.hh-sub-grid{grid-template-columns:minmax(0,1fr)}}

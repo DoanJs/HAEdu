@@ -1,0 +1,70 @@
+/* HAEdu maintenance screen and global pre-maintenance notice. Scoped styles. */
+.ct-maint-screen{
+ min-height:100vh;min-height:100dvh;display:grid;place-items:center;
+ padding:calc(24px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px));
+ background:radial-gradient(ellipse at 10% 0%,#fcf8d8 0%,transparent 55%),radial-gradient(ellipse at 90% 100%,#fcf9e2 0%,transparent 55%),#fbf3e7;
+ color:#102653;box-sizing:border-box;
+}
+.ct-maint-shell{width:min(100%,500px);display:grid;gap:20px;justify-items:center}
+.ct-maint-brand{display:flex;align-items:center;gap:12px;color:#102653}
+.ct-maint-brand img{object-fit:contain;border:1px solid #f1eed4;background:#fff;border-radius:15px;padding:4px}
+.ct-maint-brand div{display:grid;gap:3px}
+.ct-maint-brand strong{font-size:23px;letter-spacing:.02em}
+.ct-maint-brand small{font-size:13px;color:#52677d}
+.ct-maint-card{
+ width:100%;padding:clamp(22px,5vw,38px);display:grid;justify-items:center;gap:16px;text-align:center;
+ border:1px solid #f3efd0;border-radius:24px;background:#fffdf8;box-shadow:0 14px 48px #16446b12;box-sizing:border-box;
+}
+.ct-maint-emblem{width:92px;height:92px;display:grid;place-items:center;border:1px solid #f7f0b3;border-radius:28px;background:#fdfae3;color:#89750b}
+.ct-maint-card h1{font-size:clamp(23px,4.6vw,30px);line-height:1.22;margin:0;color:#102653;overflow-wrap:anywhere}
+.ct-maint-card .ct-maint-message{font-size:15px;line-height:1.6;color:#52677d;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.ct-maint-time{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#fefcec;color:#174777;border:1px solid #f6f3d1;border-radius:12px;padding:12px;text-align:left}
+.ct-maint-time svg{flex:none;color:#89750b}
+.ct-maint-time div{display:grid;gap:2px;min-width:0}
+.ct-maint-time small{font-size:12px;color:#52677d}
+.ct-maint-time strong{font-size:16px;line-height:1.3;overflow-wrap:anywhere}
+.ct-maint-card .ct-maint-reopen{display:flex;align-items:center;justify-content:center;gap:7px;margin:0;font-size:13px;line-height:1.5;color:#315d85}
+.ct-maint-reopen svg{flex:none}
+.ct-maint-card button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;cursor:pointer;font:inherit;font-size:14px;font-weight:650;border-radius:11px;white-space:normal}
+.ct-maint-card button:disabled{cursor:not-allowed;opacity:.6}
+.ct-maint-card .ct-maint-retry,.ct-maint-card .ct-maint-primary{padding:11px 18px;background:#89750b;color:#fff;border:1px solid #89750b}
+.ct-maint-card .ct-maint-retry:hover,.ct-maint-card .ct-maint-primary:hover{background:#084da5}
+.ct-maint-admin-access{border-top:1px solid #f3f1e1;padding-top:13px;width:100%;display:grid;justify-items:center;gap:6px}
+.ct-maint-admin-access small{font-size:12px;color:#52677d}
+.ct-maint-card .ct-maint-admin-link,.ct-maint-card .ct-maint-back{background:transparent;border:0;padding:7px;color:#52677d;font-weight:600;font-size:13px}
+.ct-maint-admin-form{width:100%;display:grid;gap:12px;text-align:left}
+.ct-maint-admin-form h2{display:flex;align-items:center;gap:7px;margin:0;font-size:17px}
+.ct-maint-admin-form p{font-size:13px;line-height:1.45;color:#52677d;margin:0}
+.ct-maint-admin-form label{display:grid;gap:5px;font-weight:600;font-size:13px}
+.ct-maint-admin-form input{min-width:0;width:100%;padding:11px;border:1px solid #edeac7;border-radius:10px;background:#fff;color:#102653;font:inherit;font-size:15px;box-sizing:border-box}
+.ct-maint-admin-form .ct-maint-back{justify-self:start}
+.ct-maint-card .ct-maint-error{font-size:13px;line-height:1.4;color:#a34450;margin:0;overflow-wrap:anywhere}
+.ct-maint-shell footer{margin:0;padding:0;color:#52677d;font-size:12px}
+.ct-maint-banner{
+ position:sticky;top:0;z-index:25;display:flex;align-items:center;gap:10px;min-width:0;max-width:100%;
+ padding:7px 12px;background:#fff2d8;border-bottom:1px solid #edd6a4;color:#754a15;font-size:13px;line-height:1.4;
+}
+.ct-maint-banner-label{display:flex;align-items:center;gap:6px;font-weight:750;flex:none}
+.ct-maint-banner-label svg,.ct-maint-banner-admin svg{flex:none}
+.ct-maint-banner-window{min-width:0;flex:1;overflow:hidden}
+.ct-maint-banner-track{display:flex;align-items:center;width:max-content;animation:ct-maint-marquee 28s linear infinite}
+.ct-maint-banner-track span{display:block;padding-right:90px;white-space:nowrap;font-weight:600}
+.ct-maint-banner-window:hover .ct-maint-banner-track{animation-play-state:paused}
+.ct-maint-banner-window.paused .ct-maint-banner-track{animation:none;width:auto;display:block}
+.ct-maint-banner-window.paused .ct-maint-banner-track span:first-child{padding:0;white-space:normal;overflow-wrap:anywhere}
+.ct-maint-banner-window.paused .ct-maint-banner-track span:last-child{display:none}
+.ct-maint-pause{width:32px;height:32px;padding:0;border:1px solid #e1c58d;border-radius:9px;flex:none;background:#fffaf0;color:#754a15;display:grid;place-items:center}
+.ct-maint-banner-admin{background:#fcf8d8;color:#084da5;border-color:#f2ecb4;justify-content:center;font-weight:650;padding:10px 12px}
+.ct-maint-banner-admin span{min-width:0;overflow-wrap:anywhere}
+.ct-maint-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@keyframes ct-maint-marquee{to{transform:translateX(-50%)}}
+@media(max-width:480px){
+ .ct-maint-shell{gap:14px}.ct-maint-card{gap:14px;border-radius:19px}.ct-maint-emblem{width:74px;height:74px;border-radius:22px}
+ .ct-maint-banner{gap:8px;padding-inline:8px;font-size:12px}.ct-maint-banner-label span{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .ct-maint-banner-track{animation:none;width:auto;display:block}
+ .ct-maint-banner-track span:first-child{padding:0;white-space:normal;overflow-wrap:anywhere}
+ .ct-maint-banner-track span:last-child,.ct-maint-pause{display:none}
+}
+.ct-maint-card.ct-maint-resume{width:min(100%,440px)}

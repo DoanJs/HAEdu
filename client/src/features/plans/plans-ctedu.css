@@ -1,0 +1,34 @@
+/* Phase 06: scoped plan notes; report cards remain unchanged. */
+.ct-plan-toolbar{gap:12px;flex-wrap:wrap}.ct-plan-toolbar h2{margin-right:auto;color:#102653}.ct-plan-toolbar .search{min-width:0;max-width:100%}
+.documents.hh-doc-grid.ct-plan-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:stretch}
+.ct-plan-grid .hh-doc-card.hh-doc-plan{padding:0;gap:9px;overflow:hidden;border-radius:14px;color:#102653;background:#fffcf6!important;box-shadow:0 3px 7px #174f7812;text-align:left;min-width:0}
+.ct-plan-grid .hh-doc-head{background:#fcf8d8;padding:12px 10px;align-self:stretch;gap:8px;border-bottom:1px solid #f4eeb3}
+.ct-plan-grid .hh-doc-emblem{width:32px;height:36px;background:transparent!important}.ct-plan-grid .hh-doc-emblem svg{width:24px;height:24px}
+.ct-plan-grid .hh-doc-title strong{font-size:16px;color:#102653}.ct-plan-grid .hh-doc-title small{font-size:10px;letter-spacing:0;color:#315d85}
+.ct-plan-grid .hh-doc-badges,.ct-plan-grid .hh-doc-person,.ct-plan-grid .hh-doc-times,.ct-plan-grid .hh-doc-foot{margin-inline:10px;align-self:stretch}
+.ct-plan-grid .hh-doc-badges{padding-bottom:6px;gap:5px}.ct-plan-grid .hh-doc-status{font-size:11px;padding:4px 7px}.ct-plan-grid .hh-doc-person{gap:7px}.ct-plan-grid .hh-doc-person .hh-avatar{width:32px;height:32px}.ct-plan-grid .hh-doc-person strong{font-size:13px;line-height:1.35}.ct-plan-grid .hh-doc-person small{font-size:11px;color:#52677d}
+.ct-plan-grid .hh-doc-times{padding:7px;background:#fbfaf4;gap:5px}.ct-plan-grid .hh-doc-times>span{grid-template-columns:14px minmax(0,1fr);gap:3px 5px}.ct-plan-grid .hh-doc-times b{grid-column:2;text-align:left;font-size:11px;overflow-wrap:anywhere}.ct-plan-grid .hh-doc-times small{font-size:11px}.ct-plan-grid .hh-doc-times svg{width:14px}.ct-plan-grid .hh-doc-foot{padding-bottom:10px;font-size:11px;gap:5px}
+@media(max-width:1450px){.documents.hh-doc-grid.ct-plan-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1150px){.documents.hh-doc-grid.ct-plan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.documents.hh-doc-grid.ct-plan-grid{grid-template-columns:minmax(0,1fr);gap:10px}.ct-plan-grid .hh-doc-card.hh-doc-plan{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.ct-plan-grid .hh-doc-head,.ct-plan-grid .hh-doc-badges,.ct-plan-grid .hh-doc-times,.ct-plan-grid .hh-doc-foot{grid-column:1/-1}.ct-plan-grid .hh-doc-head{padding:8px 10px}.ct-plan-grid .hh-doc-title{flex-direction:row;flex-wrap:wrap;align-items:center;gap:5px}.ct-plan-grid .hh-doc-title strong{font-size:15px}.ct-plan-grid .hh-doc-times{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}.ct-plan-grid .hh-doc-foot{margin-top:0}.ct-plan-toolbar .search{flex:1 1 130px}.ct-plan-toolbar h2{width:100%}}
+.dd-modal.dd-plans{color:#102653}.dd-plans .dd-header{background:#fcf8d8;border-color:#f4eeb3}.dd-plans .dd-emblem{background:#fff;color:#89750b}.dd-plans .dd-profile{border-color:#f3efcf}.dd-plans .hh-goal-grid{border-color:#f1edc4;color:#102653}.dd-plans .hh-goal-head{background:#fcf8d8}.dd-plans .hh-goal-row:nth-child(even){background:#fefcec}.dd-plans .hh-goal-row:nth-child(odd){background:#fbf3e7}.dd-plans .hh-goal-row>div,.dd-plans .hh-goal-head>span{border-color:#f1eed2}.dd-plans .hh-target .hh-level-badge{background:#fcf8d8;color:#89750b}.dd-plans .hh-support select{background:#fff;border:1px solid #e8e1a1;border-radius:8px;padding:8px;color:#102653}.dd-plans .hh-support select.support-missing{border-color:#c74b55}.dd-plans .dd-history{border-color:#f1edc4}.ct-plan-picker .plan-choice{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid #f1edc4;border-radius:10px;margin:8px 0;background:#fefcec;cursor:pointer;overflow-wrap:anywhere}.ct-plan-picker .plan-choice:nth-of-type(even){background:#fbf3e7}.ct-plan-picker .plan-choice input{flex:none;width:18px;height:18px;accent-color:#89750b}.ct-plan-picker .plan-choice:has(input:checked){border-color:#89750b;background:#fcf8d8}.ct-plan-picker .plan-choice span{min-width:0}
+@media(max-width:760px){.dd-plans .hh-field{background:#fcf8d8}.dd-plans .hh-strategy,.dd-plans .hh-support{background:#ffffffb0}.dd-plans .hh-goal-row [data-label]::before{color:#315d85}}
+
+/* Phase 07.1: justify prose on all viewport sizes. */
+.dd-plans .hh-goal-row .hh-target,
+.dd-plans .hh-goal-row .hh-strategy {text-align:justify;text-align-last:start;}
+.dd-plans .hh-goal-row [data-label]::before {text-align:start;}
+
+/* Teaching method is a read-only snapshot in plans; only support remains editable. */
+@media(min-width:761px){
+.dd-plans .hh-goal-grid.ct-plan-method-grid{--goal-columns:minmax(38px,5fr) minmax(0,11fr) minmax(0,24fr) minmax(0,21fr) minmax(0,22fr) minmax(0,17fr)}
+.dd-plans .ct-plan-method-head{gap:5px}
+.dd-plans .ct-plan-method-head svg{flex:none}
+}
+.dd-plans .hh-goal-row .ct-plan-method{white-space:pre-wrap;overflow-wrap:anywhere;color:#284f69;text-align:justify;text-align-last:start}
+.dd-plans .ct-plan-method-empty,.ct-plan-picker .ct-picker-method i{font-size:12px;color:#667786;font-style:italic}
+.ct-plan-picker .ct-picker-method{display:block;margin-top:7px;white-space:pre-wrap;overflow-wrap:anywhere;color:#284f69;font-size:13px;font-weight:400}
+.ct-plan-picker .ct-picker-method b{display:flex;align-items:center;gap:5px;margin-bottom:3px;font-size:12px;color:#28648c}
+@media(max-width:760px){
+.dd-plans .hh-goal-row .ct-plan-method{background:#fdfcec}
+}

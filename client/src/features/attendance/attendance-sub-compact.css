@@ -1,0 +1,5 @@
+.att-page .ct-sub-compact{display:inline-flex;align-items:center;justify-content:center;flex:0 0 30px;width:30px;height:30px;min-width:30px;min-height:30px;padding:0;margin-left:auto;border:1px solid #f0ecc7;border-radius:8px;background:#fcf9e5;color:#9b840d;box-sizing:border-box;line-height:1;}
+.att-page .ct-sub-compact:hover{background:#fbf7d2;}
+.att-page .ct-sub-compact:focus-visible{outline:2px solid #9b840d;outline-offset:2px;}
+.att-page .ct-month-person,.att-page .ct-att-person{min-width:0;display:flex;align-items:center;gap:8px;}
+.att-page .ct-month-person>span:not(.ct-sub-compact),.att-page .ct-att-person>div{min-width:0;overflow-wrap:anywhere;}

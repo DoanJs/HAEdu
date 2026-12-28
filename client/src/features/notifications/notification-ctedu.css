@@ -1,0 +1,13 @@
+.hh-notify-bell{background:#fcfae8!important;color:#285d91!important;border-color:#efebc7!important}
+.hh-notify-dialog{--hh-notify-accent:#9b840d;--hh-notify-ink:#23435e;--hh-notify-amber:#f5ead9;border-color:#f2eed0!important}
+.hh-notify-dialog .hh-notify-head{background:#faf8e3!important;color:#285d91}
+.hh-notify-dialog .hh-notify-title small{color:#59758c}
+.hh-notify-dialog .hh-notify-row.unread{background:#fdfcec!important}
+.hh-notify-dialog .hh-notify-row:hover{background:#faf8e0!important}
+.ct-notice-stack{position:fixed;top:72px;right:10px;width:min(406px,calc(100vw - 8px));z-index:9999;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px;pointer-events:none;min-height:0;height:auto;max-height:calc(100dvh - 96px);margin:0;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible}
+.ct-notice-banner{box-sizing:border-box;flex:0 0 auto;min-height:0;height:auto;display:flex;align-items:flex-start;gap:12px;padding:14px;background:#fff;color:#23435e;border:1px solid #efebc7;border-left:4px solid #9b840d;border-radius:14px;box-shadow:0 8px 28px #23435e25;pointer-events:auto}
+.ct-notice-body{flex:1;min-width:0;display:grid;gap:5px;overflow-wrap:anywhere}.ct-notice-body small{font-size:12px;color:#59758c}.ct-notice-body strong{font-size:14px;line-height:1.4}.ct-notice-body button{display:inline-flex;align-items:center;justify-self:start;gap:4px;color:#285d91;background:#fcfae8;border:0;border-radius:7px;padding:6px 9px;font-size:12px}.ct-notice-close{flex:none;display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;background:#f3f5f7;color:#59758c;border-radius:8px}
+@media(max-width:760px){.ct-notice-stack{top:calc(64px + env(safe-area-inset-top,0px));right:4px;max-height:calc(100dvh - 80px - env(safe-area-inset-top,0px))}.ct-notice-banner{padding:11px;gap:9px}}
+
+/* Toast stack must not inherit the full-height Studio sidebar. */
+.ct-notice-stack{overflow-y:auto;overscroll-behavior:contain;padding:8px;scrollbar-width:thin}
