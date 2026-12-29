@@ -1,4 +1,5 @@
 import {getFirestore,FieldValue} from 'firebase-admin/firestore';
+import {isSuperAdmin} from './security/access';
 import {onCall,HttpsError} from 'firebase-functions/v2/https';
 import {teachingMethodPatch} from './targetTeachingMethod';
 const region='asia-southeast1';
@@ -12,7 +13,7 @@ export const mutateCart=onCall({region},async r=>{
   const u=await t.get(db.doc(`users/${uid}`)),child=await t.get(db.doc(`children/${childId}`)),grant=await t.get(db.doc(`users/${uid}/childGrants/${childId}`));
   if(!child.exists)throw new HttpsError('not-found','Không tìm thấy trẻ');
   const center=await t.get(db.doc(`users/${uid}/centerGrants/${id(child.get('centerId'))}`));
-  if((u.get('roleIds')?.includes('admin')||u.get('globalPermissions')?.includes('children.read')) && child.get('createdBy')!==uid)throw new HttpsError('permission-denied','Không có quyền');
+  if((u.get('roleIds')?.includes('admin')||u.get('globalPermissions')?.includes('children.read')) && !isSuperAdmin(u.data()) && child.get('createdBy')!==uid)throw new HttpsError('permission-denied','Không có quyền');
  if(u.get('status')!=='active'||!(u.get('globalPermissions')?.includes('carts.write')|| (grant.get('status')==='active'&&grant.get('permissions')?.includes('carts.write'))||center.get('permissions')?.includes('carts.write')))throw new HttpsError('permission-denied','Không có quyền sửa giỏ');
   const stamp={updatedBy:uid,updatedAt:FieldValue.serverTimestamp()};let changed=0;
   if(d.action==='add'){

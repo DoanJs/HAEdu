@@ -30,6 +30,7 @@ function plan({users,children,childMemberships,assessments,auditLogs,grants}){
   if(admins.has(uid)||!managers.has(uid)||managers.get(uid)!==owners.get(g.id)||!childMemberships.some(m=>m.childId===g.id&&m.userId===uid&&m.status==='active'))issue(g,'review active grant');
  }
  for(const a of assessments){
+  if(a.childId&&a.ownerUid&&a.ownerUid===owners.get(a.childId)&&admins.has(a.ownerUid)&&admins.has(a.createdBy))continue;
   if(!admins.has(a.createdBy)||(a.childId&&owners.get(a.childId)!==a.createdBy)){issue(a,'verify assessment creator and child');continue}
   add(a,'ownerUid',a.createdBy);
  }

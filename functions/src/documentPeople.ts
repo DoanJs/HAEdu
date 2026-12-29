@@ -1,14 +1,14 @@
 import {onCall,HttpsError} from 'firebase-functions/v2/https';
 import {getFirestore} from 'firebase-admin/firestore';
-import {requirePermission} from './security/access';
+import {requireDocumentView} from './security/access';
 import {personName} from './personName';
 export const getDocumentPeople=onCall({region:'asia-southeast1'},async r=>{
  if(!r.auth)throw new HttpsError('unauthenticated','Cần đăng nhập');
  const {childId,kind,ids}=r.data??{};
  const valid=(v:unknown):v is string=>typeof v==='string'&&v.length>0&&v.length<=200&&!v.includes('/');
  if(!valid(childId)||(kind!=='plans'&&kind!=='reports')||!Array.isArray(ids)||ids.length>50||!ids.every(valid))throw new HttpsError('invalid-argument','Dữ liệu không hợp lệ');
- await requirePermission(r.auth.uid,kind==='plans'?'plans.read':'reports.read',childId);
- await requirePermission(r.auth.uid,kind==='plans'?'plans.update':'reports.update',childId);
+ await requireDocumentView(r.auth.uid,kind==='plans'?'plans.read':'reports.read',childId);
+ await requireDocumentView(r.auth.uid,kind==='plans'?'plans.update':'reports.update',childId);
  const db=getFirestore();const refs=Array.from(new Set<string>(ids)).map(id=>db.collection(kind).doc(id));
  const docs=refs.length?await db.getAll(...refs):[];
  const authors=new Set<string>();for(const d of docs){if(d.exists&&d.get('childId')===childId&&valid(d.get('createdBy')))authors.add(d.get('createdBy'));}
@@ -22,8 +22,8 @@ export const getDocumentHistoryPeople=onCall({region:'asia-southeast1'},async r=
  const {childId,kind,id,history}=r.data??{};
  const valid=(v:unknown):v is string=>typeof v==='string'&&v.length>0&&v.length<=200&&!v.includes('/');
  if(!valid(childId)||!valid(id)||(kind!=='plans'&&kind!=='reports')||(history!=='reviews'&&history!=='versions'))throw new HttpsError('invalid-argument','Dữ liệu không hợp lệ');
- await requirePermission(r.auth.uid,kind==='plans'?'plans.read':'reports.read',childId);
- await requirePermission(r.auth.uid,kind==='plans'?'plans.update':'reports.update',childId);
+ await requireDocumentView(r.auth.uid,kind==='plans'?'plans.read':'reports.read',childId);
+ await requireDocumentView(r.auth.uid,kind==='plans'?'plans.update':'reports.update',childId);
  const db=getFirestore(),ref=db.collection(kind).doc(id),doc=await ref.get();
  if(!doc.exists||doc.get('childId')!==childId)throw new HttpsError('permission-denied','Không có quyền truy cập tài liệu');
  const rows=await ref.collection(history).get();const ids=new Set<string>();

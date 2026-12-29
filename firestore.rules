@@ -24,13 +24,14 @@ service cloud.firestore {
   function global(p){return active() && p in user().globalPermissions;}
   function center(p,c){return active() && exists(/databases/$(database)/documents/users/$(request.auth.uid)/centerGrants/$(c)) && p in get(/databases/$(database)/documents/users/$(request.auth.uid)/centerGrants/$(c)).data.permissions;}
   function childGrant(p,id){let path=/databases/$(database)/documents/users/$(request.auth.uid)/childGrants/$(id);return exists(path) && get(path).data.status == 'active' && p in get(path).data.permissions;}
+  function superViewer(){return global('roles.manage') && 'admin' in user().roleIds;}
   function owner(id){return get(/databases/$(database)/documents/children/$(id)).data.createdBy == request.auth.uid;}
-  function scoped(p,id,c){return active() && ((!('admin' in user().roleIds) && !global('children.read')) || owner(id)) && (global(p) || childGrant(p,id) || center(p,c));}
-  match /users/{uid} {allow get: if signed() && request.auth.uid == uid; allow list: if global('users.manage') && (uid == request.auth.uid || resource.data.managerUid == request.auth.uid); allow write: if false;
+  function scoped(p,id,c){return active() && (superViewer() || (!('admin' in user().roleIds) && !global('children.read')) || owner(id)) && (global(p) || childGrant(p,id) || center(p,c));}
+  match /users/{uid} {allow get: if (signed() && request.auth.uid == uid) || (superViewer() && global('users.manage')); allow list: if global('users.manage') && (superViewer() || uid == request.auth.uid || resource.data.managerUid == request.auth.uid); allow write: if false;
    match /ownedNotifications/{id} {allow read: if active() && request.auth.uid == uid; allow write: if false;}
    match /{grantType}/{id} {allow get,list: if active() && request.auth.uid == uid && !('admin' in user().roleIds) && grantType in ['childGrants','centerGrants']; allow write: if false;}}
-  match /children/{id} {allow get: if (global('children.read') && resource.data.createdBy == request.auth.uid) || (!global('children.read') && scoped('children.read',id,resource.data.get('centerId','none'))); allow list: if global('children.read') && resource.data.createdBy == request.auth.uid; allow write: if false;}
-  match /childMemberships/{id} {allow read: if global("children.assign") && resource.data.ownerUid == request.auth.uid; allow write: if false;}
+  match /children/{id} {allow get: if (global('children.read') && (superViewer() || resource.data.createdBy == request.auth.uid)) || (!global('children.read') && scoped('children.read',id,resource.data.get('centerId','none'))); allow list: if global('children.read') && (superViewer() || resource.data.createdBy == request.auth.uid); allow write: if false;}
+  match /childMemberships/{id} {allow read: if global("children.assign") && (superViewer() || resource.data.ownerUid == request.auth.uid); allow write: if false;}
   function bankTeacher(){return active() && 'teacher' in user().roleIds;}
   match /fields/{id} {allow read: if global('targets.read') || (bankTeacher() && resource.data.status == 'active'); allow write: if false;}
   match /targets/{id} {allow read: if global('targets.read') || (bankTeacher() && resource.data.status == 'active'); allow write: if false;}

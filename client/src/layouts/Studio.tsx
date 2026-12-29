@@ -754,7 +754,7 @@ function ChildPage({
   loading: boolean;
   preview: boolean;
 }) {
-  const { profile } = useAuth();
+  const { profile, user } = useAuth();
   const [editing, setEditing] = useState(false);
   const bankAccess =
     preview ||
@@ -809,7 +809,7 @@ function ChildPage({
         </div>
         <ChevronRight className="ct-context-arrow" size={20} />
       </Link>
-      {editing && profile?.globalPermissions.includes("children.update") && (
+      {editing && profile?.globalPermissions.includes("children.update") && (child.createdBy === user?.uid || (profile.roleIds?.includes('admin') && profile.globalPermissions.includes('roles.manage'))) && (
         <Suspense fallback={<ModuleLoading />}><ChildEditor key={id} child={child} close={() => setEditing(false)} /></Suspense>
       )}
       {section === "profile" ? (
@@ -818,7 +818,7 @@ function ChildPage({
             <h2>
               <IdCard /> Hồ sơ trẻ
             </h2>
-            {profile?.globalPermissions.includes("children.update") && (
+            {profile?.globalPermissions.includes("children.update") && (child.createdBy === user?.uid || (profile.roleIds?.includes('admin') && profile.globalPermissions.includes('roles.manage'))) && (
               <button className="primary" onClick={() => setEditing(true)}>
                 <SquarePen size={17} /> Chỉnh sửa
               </button>
@@ -1190,10 +1190,10 @@ export function Studio({
               }}
             >
               <img
-                src="/sidebar-children.webp"
+                src="/sidebar-children-hd.webp"
                 alt=""
                 width={220}
-                height={256}
+                height={220}
                 style={{
                   display: "block",
                   width: "100%",

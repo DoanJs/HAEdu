@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { GoogleAuth } from "google-auth-library";
 import * as logger from "firebase-functions/logger";
 import { requirePublishedParent } from "./parent";
-import { requirePermission } from "./security/access";
+import { requireDocumentView } from "./security/access";
 const googleAuth = new GoogleAuth();
 const converter = defineSecret("GOTENBERG_URL");
 const levels: Record<string, string> = {
@@ -58,12 +58,12 @@ export const exportApprovedDocument = onCall(
       if (parent.get("publishedVersion") !== version)
         throw new HttpsError("permission-denied", "Phiên bản chưa công bố");
     } else
-      await requirePermission(
+      await requireDocumentView(
         uid,
         kind === "plans" ? "plans.update" : "reports.update",
         childId,
       );
-    await requirePermission(
+    await requireDocumentView(
       uid,
       kind === "plans"
         ? format === "pdf"

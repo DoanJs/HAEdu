@@ -6,7 +6,7 @@ import {collection,doc,query,where} from 'firebase/firestore';
 import {db} from '../../app/firebase';
 import {useAuth} from '../auth/AuthProvider';
 export type Service={version:number;mode:string;billingMode:string;dailyMinutes:number;fee:number;boardingFee:number;effectiveFrom:string;reason?:string};
-export type Child={id:string;name:string;birthDate:string;status:'active'|'paused'|'ended';centerId:string;avatarUrl?:string;latestService?:Service};
+export type Child={createdBy?:string;id:string;name:string;birthDate:string;status:'active'|'paused'|'ended';centerId:string;avatarUrl?:string;latestService?:Service};
 // Persist only fields required by the home cards, not service/fee details.
 const previewRow=(r:Child):Child=>({id:r.id,name:r.name,birthDate:r.birthDate,status:r.status,centerId:r.centerId,...(r.avatarUrl?{avatarUrl:r.avatarUrl}:{})});
 type Result={scope:string;rows:Child[];liveRows:Child[];loading:boolean;error:string};
@@ -16,12 +16,13 @@ export function useChildren(enabled=true,allowCachedPreview=false,keepPreviewSou
  const {user,profile,serverVerified}=useAuth();
  const uid=user?.uid;
  const global=!!profile?.globalPermissions?.includes('children.read');
- const scope=enabled&&uid&&profile?.status==='active'&&serverVerified?`${uid}:${global?'global':'scoped'}:${previewSource?'preview':'live'}`:'';
+ const all=global&&!!profile?.roleIds?.includes('admin')&&profile.globalPermissions.includes('roles.manage');
+ const scope=enabled&&uid&&profile?.status==='active'&&serverVerified?`${uid}:${all?'all':global?'global':'scoped'}:${previewSource?'preview':'live'}`:'';
  const [result,setResult]=useState<Result>({scope:'',rows:[],liveRows:[],loading:true,error:''});
  useEffect(()=>{
   let alive=true;
   const started=performance.now();
-  const log=(stage:string,extra:Record<string,unknown>={})=>{if(['children snapshot','grants server snapshot','first child ready','all children settled','initial snapshot slow','query error'].includes(stage))record('children.'+stage,performance.now()-started,stage==='query error'?'error':extra.fromCache===true?'cache':'ok');if(stage==='query error')console.warn('[HAEdu children]',stage,{ms:Math.round(performance.now()-started),mode:global?'global':'scoped',...extra});else if(import.meta.env.VITE_DEBUG_CHILDREN==='true')console.info('[HAEdu children]',stage,{ms:Math.round(performance.now()-started),mode:global?'global':'scoped',...extra});};
+  const log=(stage:string,extra:Record<string,unknown>={})=>{if(['children snapshot','grants server snapshot','first child ready','all children settled','initial snapshot slow','query error'].includes(stage))record('children.'+stage,performance.now()-started,stage==='query error'?'error':extra.fromCache===true?'cache':'ok');if(stage==='query error')console.warn('[HAEdu children]',stage,{ms:Math.round(performance.now()-started),mode:all?'all':global?'global':'scoped',...extra});else if(import.meta.env.VITE_DEBUG_CHILDREN==='true')console.info('[HAEdu children]',stage,{ms:Math.round(performance.now()-started),mode:all?'all':global?'global':'scoped',...extra});};
   const publish=(rows:Child[],loading:boolean,error='',liveRows:Child[]=rows)=>{if(alive)setResult({scope,rows,liveRows,loading,error});};
   publish([],!!scope);
   if(!uid||!scope)return;
@@ -32,7 +33,7 @@ export function useChildren(enabled=true,allowCachedPreview=false,keepPreviewSou
   if(global){
    
    // Do not render the previous unrestricted cache before verification.
-   const stop=sharedQuery(uid,query(collection(db,'children'),where('createdBy','==',uid)),s=>{if(!alive||s.metadata.fromCache||s.metadata.hasPendingWrites)return;log('children snapshot',{count:s.size,fromCache:s.metadata.fromCache});finish();const rows=s.docs.map(d=>({...d.data(),id:d.id} as Child));publish(rows,false);},e=>{fail(e);});
+   const stop=sharedQuery(uid,all?collection(db,'children'):query(collection(db,'children'),where('createdBy','==',uid)),s=>{if(!alive||s.metadata.fromCache||s.metadata.hasPendingWrites)return;log('children snapshot',{count:s.size,fromCache:s.metadata.fromCache});finish();const rows=s.docs.map(d=>({...d.data(),id:d.id} as Child));publish(rows,false);},e=>{fail(e);});
    return ()=>{alive=false;clearTimeout(timer);stop();};
   }
   const entries=new Map<string,Entry>();
@@ -95,7 +96,7 @@ export function useChildren(enabled=true,allowCachedPreview=false,keepPreviewSou
    sync();
   },e=>{clear();fail(e);});
   return ()=>{alive=false;clearTimeout(timer);stop();clear();};
- },[uid,scope,global,previewSource]);
+ },[uid,scope,global,all,previewSource]);
  // Prevent a previous account's rows from appearing before effect cleanup.
  return result.scope===scope?{rows:allowCachedPreview?result.rows:result.liveRows,loading:result.loading,error:result.error}:{rows:[],loading:!!scope,error:''};
 }

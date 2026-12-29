@@ -6,7 +6,7 @@ import {getAuth} from 'firebase-admin/auth';
 import {getFirestore,FieldValue} from 'firebase-admin/firestore';
 import {onCall,HttpsError} from 'firebase-functions/v2/https';
 import {defaultRoles} from './security/permissions';
-import {requirePermission} from './security/access';
+import {isSuperAdmin,requirePermission} from './security/access';
 const adminPermissions=defaultRoles.admin.filter(p=>p!=='roles.manage');
 const region='asia-southeast1';
 function nameOf(v:unknown){if(typeof v!=='string'||!v.trim()||v.trim().length>120||v.includes('@'))throw new HttpsError('invalid-argument','Họ tên không hợp lệ');return v.trim();}
@@ -34,10 +34,10 @@ export const manageAccount=onCall({region,secrets:[mediaConfig],timeoutSeconds:1
  }
  if(!['edit','status','adminAccess'].includes(d.action)||typeof d.uid!=='string'||! /^[A-Za-z0-9_-]{1,128}$/.test(d.uid))throw new HttpsError('invalid-argument','Yêu cầu không hợp lệ');
  const ref=db.doc(`users/${d.uid}`);
- if(d.action==='edit'){const target=await ref.get();const a=await adminRef.get();if(d.uid!==actor&&target.get('managerUid')!==actor)throw new HttpsError('permission-denied','Không có quyền');if(d.uid!==actor&&(target.get('roleIds')?.includes('admin')||target.get('globalPermissions')?.length)&&(!a.get('globalPermissions')?.includes('roles.manage')||target.get('globalPermissions')?.includes('roles.manage')))throw new HttpsError('permission-denied','Không được sửa tài khoản quản trị này');nameOf(d.fullName);if(!(await ref.get()).exists)throw new HttpsError('not-found','Không tìm thấy tài khoản');}
+ if(d.action==='edit'){const target=await ref.get();const a=await adminRef.get();if(d.uid!==actor&&!isSuperAdmin(a.data())&&target.get('managerUid')!==actor)throw new HttpsError('permission-denied','Không có quyền');if(d.uid!==actor&&(target.get('roleIds')?.includes('admin')||target.get('globalPermissions')?.length)&&(!a.get('globalPermissions')?.includes('roles.manage')||target.get('globalPermissions')?.includes('roles.manage')))throw new HttpsError('permission-denied','Không được sửa tài khoản quản trị này');nameOf(d.fullName);if(!(await ref.get()).exists)throw new HttpsError('not-found','Không tìm thấy tài khoản');}
  const avatar=d.action==='edit'?await uploadAvatar(d.avatar,d.uid):{};
- await db.runTransaction(async t=>{const a=await t.get(adminRef),u=await t.get(ref);if(a.get('status')!=='active'||!a.get('globalPermissions')?.includes('users.manage'))throw new HttpsError('permission-denied','Không có quyền');if(d.uid!==actor&&u.get('managerUid')!==actor)throw new HttpsError('permission-denied','Không có quyền');if(!u.exists)throw new HttpsError('not-found','Không tìm thấy tài khoản');
- const superActor=a.get('globalPermissions')?.includes('roles.manage')===true;
+ await db.runTransaction(async t=>{const a=await t.get(adminRef),u=await t.get(ref);if(a.get('status')!=='active'||!a.get('globalPermissions')?.includes('users.manage'))throw new HttpsError('permission-denied','Không có quyền');if(d.uid!==actor&&!isSuperAdmin(a.data())&&u.get('managerUid')!==actor)throw new HttpsError('permission-denied','Không có quyền');if(!u.exists)throw new HttpsError('not-found','Không tìm thấy tài khoản');
+ const superActor=isSuperAdmin(a.data());
  const superTarget=u.get('globalPermissions')?.includes('roles.manage')===true;
  const privileged=u.get('roleIds')?.includes('admin')||u.get('globalPermissions')?.length;
  if(d.uid!==actor&&privileged&&(!superActor||superTarget))throw new HttpsError('permission-denied','Không được quản lý tài khoản quản trị này');
