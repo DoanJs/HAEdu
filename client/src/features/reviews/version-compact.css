@@ -2,7 +2,3 @@
 
 .vh-compact .vh-long dd{text-align:justify;text-align-last:start;overflow-wrap:anywhere}.vh-compact .vh-meta-line{background:#fcf8d8;color:#102653}.vh-meta-line svg,.vh-compact dt svg{color:#89750b}
 
-/* Preserve multiline teaching method snapshots and prevent long content overflow. */
-.vh-compact .vh-method dd,.vh-method-change .vh-grid>div{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
-.vh-compact .vh-method{background:#fdfcec;border-radius:8px;padding:10px;color:#284f69}
-.vh-method-change .vh-grid>div{max-width:100%}

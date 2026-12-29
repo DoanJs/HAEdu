@@ -18,7 +18,6 @@ import {
   Layers,
   Target,
   Lightbulb,
-  BookOpen,
   ListChecks,
   ShoppingBasket,
 } from "lucide-react";
@@ -48,7 +47,6 @@ type Target = {
   level: number;
   content: string;
   strategy: string;
-  teachingMethod?: string;
   status: string;
 };
 type Edit = {
@@ -82,7 +80,6 @@ const blank: Edit = {
   level: 1,
   content: "",
   strategy: "",
-  teachingMethod: "",
   status: "active",
 };
 const normalize = (s: string) =>
@@ -154,7 +151,7 @@ export function TargetBank({ childId }: { childId: string }) {
         targetsFresh=true;
         const data=s.docs.map((d) => ({ ...d.data(), id: d.id }) as Target);
         T(data);
-        if(canCache&&uid)void writeBank(uid,"targetsCache",data.filter(d=>d.status==="active").map(({id,fieldId,level,content,strategy,teachingMethod,status})=>({id,fieldId,level,content,strategy,...(typeof teachingMethod==="string"?{teachingMethod}:{}),status})));
+        if(canCache&&uid)void writeBank(uid,"targetsCache",data.filter(d=>d.status==="active").map(({id,fieldId,level,content,strategy,status})=>({id,fieldId,level,content,strategy,status})));
         Loaded((v) => [v[0], true]);
       },
       fail,
@@ -175,7 +172,7 @@ export function TargetBank({ childId }: { childId: string }) {
         t.fieldId === current?.id &&
         (arch || t.status === "active") &&
         (level === "all" || String(t.level) === level) &&
-        normalize(t.content + " " + t.strategy + " " + (t.teachingMethod ?? "")).includes(normalize(q)),
+        normalize(t.content + " " + t.strategy).includes(normalize(q)),
     )
     .sort(
       (a, b) => a.level - b.level || a.content.localeCompare(b.content, "vi"),
@@ -271,8 +268,7 @@ export function TargetBank({ childId }: { childId: string }) {
     if (edit) {
       // A goal loaded from an older cache may not have this optional field. Do not erase it on save.
       const { teachingMethod, ...rest } = edit;
-      void run("saveBankEntry", edit.kind === "targets" && teachingMethod !== undefined
-        ? { ...rest, teachingMethod } : rest);
+      void run("saveBankEntry", rest);
     }
   }
   return (
@@ -409,9 +405,6 @@ export function TargetBank({ childId }: { childId: string }) {
               <th className="strategy">
                 <Lightbulb size={15} /> Phương pháp / Chiến lược
               </th>
-              <th className="ct-bank-method">
-                <BookOpen size={15} /> Cách dạy
-              </th>
               {update && <th className="ct-bank-actions-head">Thao tác</th>}
             </tr>
           </thead>
@@ -467,14 +460,10 @@ export function TargetBank({ childId }: { childId: string }) {
                   )}
                 </td>
                 <td className="strategy">{t.strategy}</td>
-                <td className="ct-bank-method">
-                  <span className="ct-bank-method-label"><BookOpen size={14} /> Cách dạy</span>
-                  {typeof t.teachingMethod === "string" && t.teachingMethod.trim() ? <div className="ct-bank-method-text">{t.teachingMethod}</div> : <span className="ct-bank-method-empty">Chưa bổ sung</span>}
-                </td>
                 {update && (
                   <td>
                     <button
-                      onClick={() => E({ ...blank, ...t, teachingMethod: typeof t.teachingMethod === "string" ? t.teachingMethod : undefined, kind: "targets" })}
+                      onClick={() => E({ ...blank, ...t, kind: "targets" })}
                     >
                       <AppIcon symbol="✎" /> Sửa
                     </button>
@@ -605,17 +594,6 @@ export function TargetBank({ childId }: { childId: string }) {
                       maxLength={8000}
                       value={edit.strategy}
                       onChange={(e) => E({ ...edit, strategy: e.target.value })}
-                    />
-                  </label>
-                  <label>
-                    <span>
-                      <BookOpen size={16} /> Cách dạy
-                    </span>
-                    <textarea
-                      maxLength={8000}
-                      value={edit.teachingMethod ?? ""}
-                      placeholder="Hướng dẫn cách tổ chức hoạt động, gợi ý và hỗ trợ trẻ..."
-                      onChange={(e) => E({ ...edit, teachingMethod: e.target.value })}
                     />
                   </label>
                 </>

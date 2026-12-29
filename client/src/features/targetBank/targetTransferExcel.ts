@@ -2,7 +2,7 @@ import type { Cell } from 'exceljs';
 import { MAX_IMPORT_ROWS, type RawRow, type TransferField, type TransferTarget } from './targetTransferModel';
 
 const SHEET = 'Mục tiêu';
-const HEADERS = ['fieldId', 'fieldName', 'level', 'content', 'strategy', 'teachingMethod', 'status'] as const;
+const HEADERS = ['fieldId', 'fieldName', 'level', 'content', 'strategy', 'status'] as const;
 const REQUIRED = ['level', 'content'] as const;
 const EXCEL_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
@@ -42,7 +42,7 @@ export async function readTargetsExcel(file: File): Promise<RawRow[]> {
   const data: RawRow[] = [];
   sheet.eachRow((row, number) => {
     if (number === 1) return;
-    const entry: RawRow = { row: number, fieldId: '', fieldName: '', level: '', content: '', strategy: '', teachingMethod: '', status: '' };
+    const entry: RawRow = { row: number, fieldId: '', fieldName: '', level: '', content: '', strategy: '', status: '' };
     for (const header of HEADERS) {
       const col = cols.get(header.toLowerCase());
       if (!col) continue;
@@ -67,7 +67,7 @@ export async function downloadTargetsExcel(fields: TransferField[], targets: Tra
   sheet.addRow([...HEADERS]);
   if (!template) {
     [...targets].sort((a, b) => a.fieldId.localeCompare(b.fieldId) || a.level - b.level || a.content.localeCompare(b.content, 'vi'))
-      .forEach(t => sheet.addRow([t.fieldId, labels.get(t.fieldId) ?? '', t.level, t.content, t.strategy ?? '', t.teachingMethod ?? '', t.status]));
+      .forEach(t => sheet.addRow([t.fieldId, labels.get(t.fieldId) ?? '', t.level, t.content, t.strategy ?? '', t.status]));
   }
   domains.addRow(['fieldId', 'fieldName', 'status']);
   sortedFields.forEach(f => domains.addRow([f.id, f.name, f.status]));
@@ -78,13 +78,12 @@ export async function downloadTargetsExcel(fields: TransferField[], targets: Tra
     ['level', 'Số nguyên từ 1 đến 99.'],
     ['content', 'Nội dung mục tiêu, bắt buộc, tối đa 4.000 ký tự.'],
     ['strategy', 'Phương pháp / chiến lược, không bắt buộc, tối đa 8.000 ký tự.'],
-    ['teachingMethod', 'Cách dạy, không bắt buộc, tối đa 8.000 ký tự. File mẫu V2 không có cột này vẫn nhập được.'],
     ['status', 'Để trống hoặc active để thêm; archived sẽ được bỏ qua khi nhập.'],
     ['Nhập dữ liệu', 'Điền từ dòng 2 của sheet Mục tiêu, giữ dòng tiêu đề. Tối đa 5.000 dòng dữ liệu/file (15 MB). Không dùng công thức.'],
     ['Trùng lặp', 'Cùng lĩnh vực + level + nội dung (bỏ qua khác biệt khoảng trắng và hoa/thường) sẽ bị bỏ qua, kể cả mục tiêu lưu trữ.'],
     ['An toàn', 'Chỉ thêm mới. Không sửa, xóa, khôi phục mục tiêu hay tạo lĩnh vực tự động. File xuất là bản dữ liệu nội dung, không phải bản sao lưu Firestore.'],
   ]);
-  const widths = [[28, 28, 10, 78, 78, 78, 16], [30, 36, 18], [24, 100]];
+  const widths = [[28, 28, 10, 78, 78, 16], [30, 36, 18], [24, 100]];
   for (const [i, ws] of [sheet, domains, help].entries()) {
     ws.views = [{ state: 'frozen', ySplit: 1 }];
     widths[i].forEach((width, index) => { ws.getColumn(index + 1).width = width; });
@@ -96,7 +95,6 @@ export async function downloadTargetsExcel(fields: TransferField[], targets: Tra
     if (i === 0) {
       ws.getColumn(4).alignment = { wrapText: true, vertical: 'top' };
       ws.getColumn(5).alignment = { wrapText: true, vertical: 'top' };
-      ws.getColumn(6).alignment = { wrapText: true, vertical: 'top' };
     }
     if (i === 2) {
       ws.getColumn(2).alignment = { wrapText: true, vertical: 'top' };

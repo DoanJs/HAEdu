@@ -270,7 +270,7 @@ export function TargetTransferModal({ onClose }: { onClose: () => void }) {
               ))}
             </div>
             {counts.error > 0 && <p className="ct-transfer-warning">Sửa các dòng lỗi trong Excel rồi chọn lại file. Chưa có dữ liệu nào được ghi.</p>}
-            {counts.duplicate > 0 && <p className="ct-transfer-hint">Bỏ qua nội dung trùng trong cùng lĩnh vực và level, kể cả mục tiêu lưu trữ; không cập nhật phương pháp hay cách dạy cũ.</p>}
+            {counts.duplicate > 0 && <p className="ct-transfer-hint">Bỏ qua nội dung trùng trong cùng lĩnh vực và level, kể cả mục tiêu lưu trữ; không cập nhật phương pháp cũ.</p>}
             <div className="ct-transfer-preview">
               <div className="ct-transfer-preview-heading">
                 <strong>Xem trước dữ liệu</strong>
@@ -287,7 +287,6 @@ export function TargetTransferModal({ onClose }: { onClose: () => void }) {
                       <small>{r.target ? names.get(r.target.fieldId) : names.get(r.fieldId) ?? (r.fieldName || r.fieldId || 'Chưa có lĩnh vực')} · Level {r.level || '—'}</small>
                       <strong>{r.content || 'Chưa có nội dung'}</strong>
                       {!!r.strategy && <details><summary>Phương pháp / Chiến lược</summary><p>{r.strategy}</p></details>}
-                      <details><summary>Cách dạy</summary><p>{r.teachingMethod?.trim() || "Chưa bổ sung"}</p></details>
                       {r.state !== 'ready' && <small className={`ct-transfer-message message-${r.state}`}>{r.message}</small>}
                     </div>
                   </article>
@@ -312,7 +311,7 @@ export function TargetTransferModal({ onClose }: { onClose: () => void }) {
         </> : <>
           <div className="ct-transfer-export-card">
             <FileSpreadsheet size={35}/>
-            <div><strong>Xuất ngân hàng mục tiêu</strong><p>Tải dữ liệu của tất cả lĩnh vực từ máy chủ. File gồm nội dung, level, phương pháp, cách dạy, mã lĩnh vực và trạng thái.</p></div>
+            <div><strong>Xuất ngân hàng mục tiêu</strong><p>Tải dữ liệu của tất cả lĩnh vực từ máy chủ. File gồm nội dung, level, phương pháp, mã lĩnh vực và trạng thái.</p></div>
           </div>
           <label className="ct-transfer-check"><input type="checkbox" checked={includeArchived} disabled={!!busy} onChange={e => setIncludeArchived(e.target.checked)}/>
             <span>Bao gồm mục tiêu đã lưu trữ</span>

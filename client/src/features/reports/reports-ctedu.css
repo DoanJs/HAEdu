@@ -21,24 +21,15 @@
 .dd-reports .hh-goal-row .hh-total textarea {text-align:justify;text-align-last:start;}
 .dd-reports .hh-goal-row [data-label]::before {text-align:start;}
 
-/* Cách dạy remains the approved plan snapshot; report editing changes notes only. */
-@media(min-width:1001px){
-.dd-reports .hh-report-grid.ct-report-method-grid{--goal-columns:minmax(38px,4fr) minmax(0,10fr) minmax(0,19fr) minmax(0,17fr) minmax(0,18fr) minmax(0,12fr) minmax(0,20fr)}
-.dd-reports .ct-report-method-head{gap:5px}
-.dd-reports .ct-report-method-head svg{flex:none}
-}
-.dd-reports .hh-goal-row .ct-report-method{white-space:pre-wrap;overflow-wrap:anywhere;color:#284f69;text-align:justify;text-align-last:start}
-.dd-reports .ct-report-method-empty{font-size:12px;color:#667786;font-style:italic}
-/* Seven columns: use report cards on narrower tablets as well as phones. */
+/* Six columns: use report cards on narrower tablets as well as phones. */
 @media(max-width:1000px){
-.dd-reports .ct-report-method-grid{border:0;background:transparent;overflow:visible}
-.dd-reports .ct-report-method-grid .hh-goal-head{display:none}
-.dd-reports .ct-report-method-grid .hh-goal-row{display:flex;flex-direction:column;gap:8px;border:1px solid #f1edc4;border-radius:14px;padding:12px;margin-bottom:12px}
-.dd-reports .ct-report-method-grid .hh-goal-row>div{border:0;padding:8px;border-radius:8px;min-width:0}
-.dd-reports .ct-report-method-grid .hh-goal-row>.hh-stt{display:none}
-.dd-reports .ct-report-method-grid .hh-mobile-stt{display:inline}
-.dd-reports .ct-report-method-grid .hh-field{background:#fcf8d8;font-weight:700}
-.dd-reports .ct-report-method-grid .hh-strategy,.dd-reports .ct-report-method-grid .hh-support,.dd-reports .ct-report-method-grid .hh-total{background:#ffffffb0}
-.dd-reports .ct-report-method-grid .ct-report-method{background:#fdfcec}
-.dd-reports .ct-report-method-grid .hh-goal-row [data-label]::before{content:attr(data-label);display:block;font-size:12px;font-weight:700;margin-bottom:6px;color:#315d85;text-align:start}
+.dd-reports .ha-report-grid{border:0;background:transparent;overflow:visible}
+.dd-reports .ha-report-grid .hh-goal-head{display:none}
+.dd-reports .ha-report-grid .hh-goal-row{display:flex;flex-direction:column;gap:8px;border:1px solid #f1edc4;border-radius:14px;padding:12px;margin-bottom:12px}
+.dd-reports .ha-report-grid .hh-goal-row>div{border:0;padding:8px;border-radius:8px;min-width:0}
+.dd-reports .ha-report-grid .hh-goal-row>.hh-stt{display:none}
+.dd-reports .ha-report-grid .hh-mobile-stt{display:inline}
+.dd-reports .ha-report-grid .hh-field{background:#fcf8d8;font-weight:700}
+.dd-reports .ha-report-grid .hh-strategy,.dd-reports .ha-report-grid .hh-support,.dd-reports .ha-report-grid .hh-total{background:#ffffffb0}
+.dd-reports .ha-report-grid .hh-goal-row [data-label]::before{content:attr(data-label);display:block;font-size:12px;font-weight:700;margin-bottom:6px;color:#315d85;text-align:start}
 }

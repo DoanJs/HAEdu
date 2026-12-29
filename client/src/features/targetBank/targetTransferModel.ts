@@ -2,17 +2,16 @@ export const MAX_IMPORT_ROWS = 5000;
 export const IMPORT_BATCH_SIZE = 100;
 // Split very long rows before a Firestore transaction becomes too large.
 export const IMPORT_BATCH_MAX_BYTES = 3 * 1024 * 1024;
-export const MAX_TEACHING_METHOD_LENGTH = 8000;
 
 export type TransferField = { id: string; name: string; status: string; order: number };
 export type TransferTarget = {
-  id: string; fieldId: string; level: number; content: string; strategy: string; teachingMethod?: string; status: string;
+  id: string; fieldId: string; level: number; content: string; strategy: string; status: string;
 };
 export type RawRow = {
   row: number; fieldId: string; fieldName: string; level: string;
-  content: string; strategy: string; teachingMethod: string; status: string; parseError?: string;
+  content: string; strategy: string; status: string; parseError?: string;
 };
-export type ReadyTarget = { fieldId: string; level: number; content: string; strategy: string; teachingMethod: string };
+export type ReadyTarget = { fieldId: string; level: number; content: string; strategy: string };
 export type PreviewRow = RawRow & {
   state: 'ready' | 'duplicate' | 'archived' | 'error';
   message: string;
@@ -51,15 +50,14 @@ export function previewTargets(raw: RawRow[], fields: TransferField[], targets: 
     const level = Number(row.level.trim());
     if (!/^\d+$/.test(row.level.trim()) || !Number.isInteger(level) || level < 1 || level > 99)
       return mark('error', 'Level phải là số nguyên từ 1 đến 99.');
-    const content = row.content.trim(), strategy = row.strategy.trim(), teachingMethod = (row.teachingMethod ?? "").trim();
+    const content = row.content.trim(), strategy = row.strategy.trim();
     if (!content || content.length > 4000) return mark('error', 'Nội dung bắt buộc, tối đa 4.000 ký tự.');
     if (strategy.length > 8000) return mark('error', 'Phương pháp tối đa 8.000 ký tự.');
-    if (teachingMethod.length > MAX_TEACHING_METHOD_LENGTH) return mark('error', 'Cách dạy tối đa 8.000 ký tự.');
     const key = duplicateKey(f.id, level, content);
     if (known.has(key)) return mark('duplicate', 'Đã có trong ngân hàng (không ghi đè).');
     if (seen.has(key)) return mark('duplicate', 'Trùng với mục tiêu khác trong file.');
     seen.add(key);
-    return mark('ready', 'Sẵn sàng nhập', { fieldId: f.id, level, content, strategy, teachingMethod });
+    return mark('ready', 'Sẵn sàng nhập', { fieldId: f.id, level, content, strategy });
   });
 }
 

@@ -19,16 +19,3 @@
 .dd-plans .hh-goal-row .hh-strategy {text-align:justify;text-align-last:start;}
 .dd-plans .hh-goal-row [data-label]::before {text-align:start;}
 
-/* Teaching method is a read-only snapshot in plans; only support remains editable. */
-@media(min-width:761px){
-.dd-plans .hh-goal-grid.ct-plan-method-grid{--goal-columns:minmax(38px,5fr) minmax(0,11fr) minmax(0,24fr) minmax(0,21fr) minmax(0,22fr) minmax(0,17fr)}
-.dd-plans .ct-plan-method-head{gap:5px}
-.dd-plans .ct-plan-method-head svg{flex:none}
-}
-.dd-plans .hh-goal-row .ct-plan-method{white-space:pre-wrap;overflow-wrap:anywhere;color:#284f69;text-align:justify;text-align-last:start}
-.dd-plans .ct-plan-method-empty,.ct-plan-picker .ct-picker-method i{font-size:12px;color:#667786;font-style:italic}
-.ct-plan-picker .ct-picker-method{display:block;margin-top:7px;white-space:pre-wrap;overflow-wrap:anywhere;color:#284f69;font-size:13px;font-weight:400}
-.ct-plan-picker .ct-picker-method b{display:flex;align-items:center;gap:5px;margin-bottom:3px;font-size:12px;color:#28648c}
-@media(max-width:760px){
-.dd-plans .hh-goal-row .ct-plan-method{background:#fdfcec}
-}
