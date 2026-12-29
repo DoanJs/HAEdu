@@ -29,5 +29,11 @@ export const getDocumentHistoryPeople=onCall({region:'asia-southeast1'},async r=
  const rows=await ref.collection(history).get();const ids=new Set<string>();
  for(const row of rows.docs){const actor=row.get(history==='reviews'?'actorId':'approvedBy');if(valid(actor))ids.add(actor);}
  const people=ids.size?await db.getAll(...Array.from(ids,uid=>db.collection('users').doc(uid))):[];
- return {people:people.filter(p=>p.exists).map(p=>({id:p.id,name:personName(p),avatarUrl:typeof p.get('avatarUrl')==='string'?p.get('avatarUrl'):null}))};
+ return {people:people.filter(p=>p.exists).map(p=>{
+   const roles=p.get('roleIds')??[];
+   const role=roles.includes('admin')
+     ? (p.get('globalPermissions')?.includes('roles.manage')?'Super Admin':'Admin')
+     : roles.includes('teacher')?'Giáo viên':null;
+   return {id:p.id,name:personName(p),avatarUrl:typeof p.get('avatarUrl')==='string'?p.get('avatarUrl'):null,role};
+ })};
 });

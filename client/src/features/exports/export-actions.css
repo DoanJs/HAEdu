@@ -7,9 +7,9 @@
   border-radius: 9px; color: #fff; font-weight: 600; white-space: nowrap;
   transition: background-color .15s ease; cursor: pointer;
 }
-.export-actions button.hh-export-word { background: #b59b0f; }
+.export-actions button.hh-export-word { background: #185abd; }
 .export-actions button.hh-export-pdf { background: #dc2626; }
-.export-actions button.hh-export-word:not(:disabled):hover { background: #a38b0d; }
+.export-actions button.hh-export-word:not(:disabled):hover { background: #12458f; }
 .export-actions button.hh-export-pdf:not(:disabled):hover { background: #b91c1c; }
 .export-actions button:disabled { opacity: .6; cursor: not-allowed; }
 .export-actions button:focus-visible { outline: 2px solid #475569; outline-offset: 3px; }
