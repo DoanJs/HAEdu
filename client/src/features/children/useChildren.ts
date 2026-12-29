@@ -6,9 +6,9 @@ import {collection,doc,query,where} from 'firebase/firestore';
 import {db} from '../../app/firebase';
 import {useAuth} from '../auth/AuthProvider';
 export type Service={version:number;mode:string;billingMode:string;dailyMinutes:number;fee:number;boardingFee:number;effectiveFrom:string;reason?:string};
-export type Child={createdBy?:string;id:string;name:string;birthDate:string;status:'active'|'paused'|'ended';centerId:string;avatarUrl?:string;latestService?:Service};
+export type Child={exportCenterId?:string;createdBy?:string;id:string;name:string;birthDate:string;status:'active'|'paused'|'ended';centerId:string;avatarUrl?:string;latestService?:Service};
 // Persist only fields required by the home cards, not service/fee details.
-const previewRow=(r:Child):Child=>({id:r.id,name:r.name,birthDate:r.birthDate,status:r.status,centerId:r.centerId,...(r.avatarUrl?{avatarUrl:r.avatarUrl}:{})});
+const previewRow=(r:Child):Child=>({exportCenterId:r.exportCenterId,id:r.id,name:r.name,birthDate:r.birthDate,status:r.status,centerId:r.centerId,...(r.avatarUrl?{avatarUrl:r.avatarUrl}:{})});
 type Result={scope:string;rows:Child[];liveRows:Child[];loading:boolean;error:string};
 type Entry={stop:()=>void;ready:boolean;failed:boolean;row?:Child};
 export function useChildren(enabled=true,allowCachedPreview=false,keepPreviewSource=false){

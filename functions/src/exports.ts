@@ -9,6 +9,7 @@ import { GoogleAuth } from "google-auth-library";
 import * as logger from "firebase-functions/logger";
 import { requirePublishedParent } from "./parent";
 import { requireDocumentView } from "./security/access";
+import { selectTemplate } from "./exportTemplates";
 const googleAuth = new GoogleAuth();
 const converter = defineSecret("GOTENBERG_URL");
 const levels: Record<string, string> = {
@@ -90,6 +91,7 @@ export const exportApprovedDocument = onCall(
       );
     const child = await db.collection("children").doc(childId).get();
     if (!child.exists) throw new HttpsError("not-found", "Không tìm thấy trẻ");
+    const templateInfo = selectTemplate(child.get("exportCenterId"), kind);
     const report = kind === "reports";
     const month = String(parent.get("month") ?? "");
     const match = /^(\d{4})-(\d{2})$/.exec(month);
@@ -136,7 +138,7 @@ export const exportApprovedDocument = onCall(
           __dirname,
           "..",
           "templates",
-          report ? "template_BC.docx" : "template_KH.docx",
+          templateInfo.filename,
         ),
       );
       const doc = new Docxtemplater(new PizZip(template), {
@@ -224,6 +226,7 @@ export const exportApprovedDocument = onCall(
       .add({
         action: `${kind}.export.${format}`,
         entityId: id,
+        templateCenter: templateInfo.center,
         childId,
         version,
         actorId: uid,

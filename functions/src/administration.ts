@@ -1,9 +1,10 @@
+import {requireCenter} from './exportTemplates';
 import {PARENT_PORTAL_ENABLED} from './security/features';
 import {defineSecret} from 'firebase-functions/params';
 import {v2 as cloudinary} from 'cloudinary';
 import {randomUUID} from 'node:crypto';
 import {getAuth} from 'firebase-admin/auth';
-import {getFirestore,FieldValue} from 'firebase-admin/firestore';
+import {getFirestore,FieldValue,FieldPath} from 'firebase-admin/firestore';
 import {onCall,HttpsError} from 'firebase-functions/v2/https';
 import {defaultRoles} from './security/permissions';
 import {isSuperAdmin,requirePermission} from './security/access';
@@ -28,9 +29,35 @@ export const manageAccount=onCall({region,secrets:[mediaConfig],timeoutSeconds:1
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254||typeof password!=='string'||password.length<8||password.length>128||!['teacher','parent','admin'].includes(role))throw new HttpsError('invalid-argument','Email, mật khẩu hoặc vai trò không hợp lệ');
   if(!PARENT_PORTAL_ENABLED&&role==='parent')throw new HttpsError('failed-precondition','Cổng phụ huynh đang tắt');
   if(role==='admin')await requirePermission(actor,'roles.manage');
+  const centerFields=role==='admin'?{exportCenterId:requireCenter(d.exportCenterId)}:{};
   let account;try{account=await getAuth().createUser({email,password,displayName:fullName});}catch(e){if((e as {code?:string}).code==='auth/email-already-exists')throw new HttpsError('already-exists','Email đã tồn tại');throw new HttpsError('invalid-argument','Không tạo được tài khoản xác thực');}
-  try{const avatar=await uploadAvatar(d.avatar,account.uid);await db.runTransaction(async t=>{const a=await t.get(adminRef);if(a.get('status')!=='active'||!a.get('globalPermissions')?.includes('users.manage'))throw new HttpsError('permission-denied','Không có quyền');if(role==='admin'&&!a.get('globalPermissions')?.includes('roles.manage'))throw new HttpsError('permission-denied','Chỉ Super Admin được tạo Admin');t.create(db.doc(`users/${account.uid}`),{managerUid:actor,fullName,displayName:fullName,email,...avatar,roleIds:[role],globalPermissions:role==='admin'?adminPermissions:[],status:'active',createdAt:FieldValue.serverTimestamp(),updatedAt:FieldValue.serverTimestamp()});t.create(db.collection('auditLogs').doc(),{action:'users.create',userId:account.uid,actorId:actor,after:{role,status:'active'},createdAt:FieldValue.serverTimestamp()});});}catch(e){try{await getAuth().deleteUser(account.uid);}catch{console.error('Account provisioning cleanup failed',account.uid);}throw e;}
+  try{const avatar=await uploadAvatar(d.avatar,account.uid);await db.runTransaction(async t=>{const a=await t.get(adminRef);if(a.get('status')!=='active'||!a.get('globalPermissions')?.includes('users.manage'))throw new HttpsError('permission-denied','Không có quyền');if(role==='admin'&&!isSuperAdmin(a.data()))throw new HttpsError('permission-denied','Chỉ Super Admin được tạo Admin');t.create(db.doc(`users/${account.uid}`),{...centerFields,managerUid:actor,fullName,displayName:fullName,email,...avatar,roleIds:[role],globalPermissions:role==='admin'?adminPermissions:[],status:'active',createdAt:FieldValue.serverTimestamp(),updatedAt:FieldValue.serverTimestamp()});t.create(db.collection('auditLogs').doc(),{action:'users.create',userId:account.uid,actorId:actor,after:{...centerFields,role,status:'active'},createdAt:FieldValue.serverTimestamp()});});}catch(e){try{await getAuth().deleteUser(account.uid);}catch{console.error('Account provisioning cleanup failed',account.uid);}throw e;}
   return {uid:account.uid};
+ }
+ if(d.action==='syncExportCenter'){
+  if(typeof d.uid!=='string'||! /^[A-Za-z0-9_-]{1,128}$/.test(d.uid)||
+     (d.cursor!==undefined&&(typeof d.cursor!=='string'||!d.cursor||d.cursor.includes('/'))))
+    throw new HttpsError('invalid-argument','ID không hợp lệ');
+  return db.runTransaction(async t=>{
+    const actorDoc=await t.get(adminRef);
+    if(!isSuperAdmin(actorDoc.data())||!actorDoc.get('globalPermissions')?.includes('users.manage'))
+      throw new HttpsError('permission-denied','Chỉ Super Admin được đồng bộ cơ sở');
+    const owner=await t.get(db.doc('users/'+d.uid));
+    if(!owner.get('roleIds')?.includes('admin')||owner.get('globalPermissions')?.includes('roles.manage'))
+      throw new HttpsError('failed-precondition','Chỉ đồng bộ cho Admin cơ sở');
+    const center=requireCenter(owner.get('exportCenterId'));
+    if(center!==d.exportCenterId)throw new HttpsError('aborted','Cơ sở đã thay đổi. Hãy mở lại tài khoản.');
+    let q=db.collection('children').where('createdBy','==',d.uid).orderBy(FieldPath.documentId()).limit(100);
+    if(d.cursor)q=q.startAfter(d.cursor);
+    const page=await t.get(q);
+    const missing=page.docs.filter(c=>[undefined,null,''].includes(c.get('exportCenterId')));
+    for(const child of missing)t.update(child.ref,{exportCenterId:center});
+    if(missing.length)t.create(db.collection('auditLogs').doc(),{
+      action:'users.syncExportCenter',actorId:actor,userId:d.uid,exportCenterId:center,
+      count:missing.length,createdAt:FieldValue.serverTimestamp()
+    });
+    return {count:missing.length,cursor:page.size===100?page.docs[99].id:null};
+  });
  }
  if(!['edit','status','adminAccess'].includes(d.action)||typeof d.uid!=='string'||! /^[A-Za-z0-9_-]{1,128}$/.test(d.uid))throw new HttpsError('invalid-argument','Yêu cầu không hợp lệ');
  const ref=db.doc(`users/${d.uid}`);
@@ -42,8 +69,13 @@ export const manageAccount=onCall({region,secrets:[mediaConfig],timeoutSeconds:1
  const privileged=u.get('roleIds')?.includes('admin')||u.get('globalPermissions')?.length;
  if(d.uid!==actor&&privileged&&(!superActor||superTarget))throw new HttpsError('permission-denied','Không được quản lý tài khoản quản trị này');
  let change:Record<string,unknown>;
- if(d.action==='edit'){const fullName=nameOf(d.fullName);change={fullName,displayName:fullName,...avatar};}
+ if(d.action==='edit'){const fullName=nameOf(d.fullName);change={fullName,displayName:fullName,...avatar};
+  if(d.exportCenterId!==undefined){
+   if(!superActor||superTarget||!u.get('roleIds')?.includes('admin'))throw new HttpsError('permission-denied','Không được gán cơ sở');
+   change.exportCenterId=requireCenter(d.exportCenterId);
+  }
+ }
  else if(d.action==='adminAccess'){if(!superActor||superTarget||d.uid===actor||!u.get('roleIds')?.includes('admin')||typeof d.enabled!=='boolean')throw new HttpsError('permission-denied','Không được thay đổi quyền quản trị');change={globalPermissions:d.enabled?adminPermissions:[],status:d.enabled?'active':'inactive'};}
  else{if(d.uid===actor||privileged)throw new HttpsError('permission-denied','Không khóa tài khoản quản trị');if(!['active','inactive'].includes(d.status))throw new HttpsError('invalid-argument','Trạng thái không hợp lệ');change={status:d.status};}
- t.update(ref,{...change,...(d.action==='edit'&&d.avatar===null?{avatarUrl:FieldValue.delete(),avatarKey:FieldValue.delete()}:{}),updatedAt:FieldValue.serverTimestamp(),updatedBy:actor});t.create(db.collection('auditLogs').doc(),{action:`users.${d.action}`,userId:d.uid,actorId:actor,before:d.action==='edit'?{fullName:u.get('fullName')??u.get('displayName')??''}:d.action==='adminAccess'?{status:u.get('status')??'',role:u.get('globalPermissions')?.includes('users.manage')?'admin':'admin_revoked'}:{status:u.get('status')??''},after:d.action==='edit'?{fullName:change.fullName,avatarChanged:d.avatar!==undefined}:d.action==='adminAccess'?{status:change.status,role:d.enabled?'admin':'admin_revoked'}:change,createdAt:FieldValue.serverTimestamp()});});return {ok:true};
+ t.update(ref,{...change,...(d.action==='edit'&&d.avatar===null?{avatarUrl:FieldValue.delete(),avatarKey:FieldValue.delete()}:{}),updatedAt:FieldValue.serverTimestamp(),updatedBy:actor});t.create(db.collection('auditLogs').doc(),{action:`users.${d.action}`,userId:d.uid,actorId:actor,before:d.action==='edit'?{exportCenterId:u.get('exportCenterId')??null,fullName:u.get('fullName')??u.get('displayName')??''}:d.action==='adminAccess'?{status:u.get('status')??'',role:u.get('globalPermissions')?.includes('users.manage')?'admin':'admin_revoked'}:{status:u.get('status')??''},after:d.action==='edit'?{exportCenterId:change.exportCenterId??u.get('exportCenterId')??null,fullName:change.fullName,avatarChanged:d.avatar!==undefined}:d.action==='adminAccess'?{status:change.status,role:d.enabled?'admin':'admin_revoked'}:change,createdAt:FieldValue.serverTimestamp()});});return {ok:true};
 });
