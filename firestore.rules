@@ -24,12 +24,13 @@ service cloud.firestore {
   function global(p){return active() && p in user().globalPermissions;}
   function center(p,c){return active() && exists(/databases/$(database)/documents/users/$(request.auth.uid)/centerGrants/$(c)) && p in get(/databases/$(database)/documents/users/$(request.auth.uid)/centerGrants/$(c)).data.permissions;}
   function childGrant(p,id){let path=/databases/$(database)/documents/users/$(request.auth.uid)/childGrants/$(id);return exists(path) && get(path).data.status == 'active' && p in get(path).data.permissions;}
-  function scoped(p,id,c){return active() && (global(p) || childGrant(p,id) || center(p,c));}
-  match /users/{uid} {allow get: if signed() && request.auth.uid == uid; allow list: if global('users.manage'); allow write: if false;
-   match /notifications/{id} {allow read: if active() && request.auth.uid == uid; allow write: if false;}
-   match /{grantType}/{id} {allow get,list: if active() && request.auth.uid == uid && grantType in ['childGrants','centerGrants']; allow write: if false;}}
-  match /children/{id} {allow get: if scoped('children.read',id,resource.data.centerId); allow list: if global('children.read'); allow write: if false;}
-  match /childMemberships/{id} {allow read: if global("children.assign"); allow write: if false;}
+  function owner(id){return get(/databases/$(database)/documents/children/$(id)).data.createdBy == request.auth.uid;}
+  function scoped(p,id,c){return active() && ((!('admin' in user().roleIds) && !global('children.read')) || owner(id)) && (global(p) || childGrant(p,id) || center(p,c));}
+  match /users/{uid} {allow get: if signed() && request.auth.uid == uid; allow list: if global('users.manage') && (uid == request.auth.uid || resource.data.managerUid == request.auth.uid); allow write: if false;
+   match /ownedNotifications/{id} {allow read: if active() && request.auth.uid == uid; allow write: if false;}
+   match /{grantType}/{id} {allow get,list: if active() && request.auth.uid == uid && !('admin' in user().roleIds) && grantType in ['childGrants','centerGrants']; allow write: if false;}}
+  match /children/{id} {allow get: if (global('children.read') && resource.data.createdBy == request.auth.uid) || (!global('children.read') && scoped('children.read',id,resource.data.get('centerId','none'))); allow list: if global('children.read') && resource.data.createdBy == request.auth.uid; allow write: if false;}
+  match /childMemberships/{id} {allow read: if global("children.assign") && resource.data.ownerUid == request.auth.uid; allow write: if false;}
   function bankTeacher(){return active() && 'teacher' in user().roleIds;}
   match /fields/{id} {allow read: if global('targets.read') || (bankTeacher() && resource.data.status == 'active'); allow write: if false;}
   match /targets/{id} {allow read: if global('targets.read') || (bankTeacher() && resource.data.status == 'active'); allow write: if false;}
@@ -57,24 +58,7 @@ service cloud.firestore {
    return active() && (role != 'parent' || parentPortalEnabled()) && role in user().roleIds && childGrant('children.read',childId)
      && exists(path) && get(path).data.status == 'active' && get(path).data.relationship == role;
   }
-  match /attendances/{childId}/days/{date} {
-   allow read: if active() && (global('attendance.read') || attendanceMember(childId,'teacher') || attendanceMember(childId,'parent'));
-   allow write: if false;
-  }
-  match /{path=**}/teacherEntries/{teacherId} {
-   allow read: if active() && (global('attendance.read') || (resource.data.teacherId == request.auth.uid && attendanceMember(resource.data.childId,'teacher')));
-   allow write: if false;
-  }
-  match /attendances/{childId}/days/{date}/teacherEntries/{teacherId} {
-   allow read: if active() && (global('attendance.read') || attendanceMember(childId,'teacher'));
-   allow write: if false;
-  }
-  match /attendances/{childId}/teaching/{date} {
-   allow read: if active() && (global('attendance.read') || attendanceMember(childId,'teacher'));
-   allow write: if false;
-  }
-  match /substituteRequests/{id} {allow read: if active() && (global('attendance.read') || ('teacher' in user().roleIds && (resource.data.fromTeacherId == request.auth.uid || resource.data.toTeacherId == request.auth.uid))); allow write: if false;}
-  match /auditLogs/{id} {allow read: if global('audit.read') && resource.data.action == 'attendance.write'; allow write: if false;}
+  // Student attendance, substitute requests and attendance audit disabled in this release.
   match /children/{childId}/media/{mediaId} {allow read: if scoped('plans.update',childId,get(/databases/$(database)/documents/children/$(childId)).data.centerId) || (attendanceMember(childId,'parent') && resource.data.status == 'ready' && resource.data.visibility == 'shared'); allow write: if false;}
   // Phase 10.1: configuration only; attendance writes reserved for server.
   function staffConfigAdmin(){return global('users.manage');}
@@ -87,7 +71,7 @@ service cloud.firestore {
     match /events/{eventId} {allow read: if staffConfigAdmin() || (active() && request.auth.uid == uid); allow write: if false;}}
   match /staffAttendanceCredentials/{id} {allow read,write: if false;}
   match /staffAttendanceSessions/{id} {allow read,write: if false;}
-  match /feeReceipts/{id} {allow read: if global('users.manage') && 'admin' in user().roleIds; allow write: if false;}
+  match /feeReceipts/{id} {allow read: if false; allow write: if false;}
   // Assessment uses callable functions only.
   match /assessmentDomains/{id} {allow read,write: if false;}
   match /assessmentSuggestions/{id} {allow read,write: if false;}

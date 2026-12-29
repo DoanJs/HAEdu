@@ -12,7 +12,8 @@ export const mutateCart=onCall({region},async r=>{
   const u=await t.get(db.doc(`users/${uid}`)),child=await t.get(db.doc(`children/${childId}`)),grant=await t.get(db.doc(`users/${uid}/childGrants/${childId}`));
   if(!child.exists)throw new HttpsError('not-found','Không tìm thấy trẻ');
   const center=await t.get(db.doc(`users/${uid}/centerGrants/${id(child.get('centerId'))}`));
-  if(u.get('status')!=='active'||!(u.get('globalPermissions')?.includes('carts.write')|| (grant.get('status')==='active'&&grant.get('permissions')?.includes('carts.write'))||center.get('permissions')?.includes('carts.write')))throw new HttpsError('permission-denied','Không có quyền sửa giỏ');
+  if((u.get('roleIds')?.includes('admin')||u.get('globalPermissions')?.includes('children.read')) && child.get('createdBy')!==uid)throw new HttpsError('permission-denied','Không có quyền');
+ if(u.get('status')!=='active'||!(u.get('globalPermissions')?.includes('carts.write')|| (grant.get('status')==='active'&&grant.get('permissions')?.includes('carts.write'))||center.get('permissions')?.includes('carts.write')))throw new HttpsError('permission-denied','Không có quyền sửa giỏ');
   const stamp={updatedBy:uid,updatedAt:FieldValue.serverTimestamp()};let changed=0;
   if(d.action==='add'){
    const selected=ids(d.targetIds),targets=await t.getAll(...selected.map(x=>db.doc(`targets/${x}`))),existing=await t.getAll(...selected.map(x=>items.doc(x)));

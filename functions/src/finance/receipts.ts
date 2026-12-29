@@ -1,4 +1,5 @@
 import {getFirestore,FieldValue} from 'firebase-admin/firestore';
+function assertModuleEnabled():void{throw new HttpsError('failed-precondition','Tính năng đang tắt trong HAEdu');}
 import {onCall,HttpsError} from 'firebase-functions/v2/https';
 import {calculate,defaultWeekdays,monthDates,previousMonth,weekdaysOf,type Service,type Attendance} from './calculation';
 const region='asia-southeast1';
@@ -12,7 +13,7 @@ function additional(raw:unknown):AdditionalItem[]{
 }
 const net=(xs:AdditionalItem[])=>xs.reduce((n,x)=>n+(x.type==='add'?x.amount:-x.amount),0);
 async function compute(childId:string,month:string,week:number[]){const db=getFirestore(),ref=db.doc(`children/${childId}`),prev=previousMonth(month);const [child,versions,attendance]=await Promise.all([ref.get(),ref.collection('serviceVersions').get(),db.collection(`attendances/${childId}/days`).where('date','>=',prev+'-01').where('date','<=',monthDates(prev).at(-1)).get()]);if(!child.exists)throw Error('Không tìm thấy trẻ');return {childId,childName:String(child.get('name')??''),...calculate(month,week,versions.docs.map(d=>d.data() as Service),attendance.docs.map(d=>({...d.data(),date:d.id} as Attendance)))};}
-export const previewFeeCalculation=onCall({region},async r=>{await admin(r.auth?.uid);const month=validateMonth(r.data?.month),childId=id(r.data?.childId);try{return await compute(childId,month,weekdaysOf(r.data?.weekdays??defaultWeekdays));}catch(e){throw new HttpsError('failed-precondition',e instanceof Error?e.message:'Không thể tính học phí');}});
+export const previewFeeCalculation=onCall({region},async r=>{assertModuleEnabled();await admin(r.auth?.uid);const month=validateMonth(r.data?.month),childId=id(r.data?.childId);try{return await compute(childId,month,weekdaysOf(r.data?.weekdays??defaultWeekdays));}catch(e){throw new HttpsError('failed-precondition',e instanceof Error?e.message:'Không thể tính học phí');}});
 // Atomic monthly publication: archive the live snapshot before replacing it.
 async function publish(month:string,uid:string,restore?:number){
  const db=getFirestore(),head=db.doc(`feeMonths/${month}`),live=db.collection('feeReceipts').where('month','==',month);
@@ -48,13 +49,13 @@ async function publish(month:string,uid:string,restore?:number){
   return {created:next.size,existing:0,failed:[],version};
  });
 }
-export const generateFeeReceipts=onCall({region,timeoutSeconds:540,memory:'512MiB'},async r=>publish(validateMonth(r.data?.month),await admin(r.auth?.uid)));
-export const restoreFeeVersion=onCall({region,timeoutSeconds:540,memory:'512MiB'},async r=>publish(validateMonth(r.data?.month),await admin(r.auth?.uid),(()=>{const v=r.data?.version;if(!Number.isSafeInteger(v)||v<1)throw new HttpsError('invalid-argument','Version không hợp lệ');return v;})()));
-export const getFeeVersionHistory=onCall({region},async r=>{await admin(r.auth?.uid);const month=validateMonth(r.data?.month),db=getFirestore(),head=db.doc(`feeMonths/${month}`);const [m,h]=await Promise.all([head.get(),head.collection('versions').orderBy('version','desc').get()]);const pack=(v:Record<string,any>)=>({...v,createdAt:v.createdAt?.toDate?.().toISOString()??null});return {activeVersion:m.get('activeVersion')??0,versions:[...(m.exists?[pack({...m.data(),version:m.get('activeVersion')})]:[]),...h.docs.map(d=>pack(d.data()))]};});
-export const getFeeVersionReceipts=onCall({region},async r=>{await admin(r.auth?.uid);const month=validateMonth(r.data?.month),version=r.data?.version;if(!Number.isSafeInteger(version)||version<1)throw new HttpsError('invalid-argument','Version không hợp lệ');const db=getFirestore(),ref=db.doc(`feeMonths/${month}/versions/v${version}`);if(!(await ref.get()).exists)throw new HttpsError('not-found','Không có version');const rows=await ref.collection('receipts').get();return {rows:rows.docs.map(d=>({...d.data(),id:d.id}))};});
+export const generateFeeReceipts=onCall({region,timeoutSeconds:540,memory:'512MiB'},async r=>(assertModuleEnabled(),publish(validateMonth(r.data?.month),await admin(r.auth?.uid))));
+export const restoreFeeVersion=onCall({region,timeoutSeconds:540,memory:'512MiB'},async r=>(assertModuleEnabled(),publish(validateMonth(r.data?.month),await admin(r.auth?.uid),(()=>{const v=r.data?.version;if(!Number.isSafeInteger(v)||v<1)throw new HttpsError('invalid-argument','Version không hợp lệ');return v;})())));
+export const getFeeVersionHistory=onCall({region},async r=>{assertModuleEnabled();await admin(r.auth?.uid);const month=validateMonth(r.data?.month),db=getFirestore(),head=db.doc(`feeMonths/${month}`);const [m,h]=await Promise.all([head.get(),head.collection('versions').orderBy('version','desc').get()]);const pack=(v:Record<string,any>)=>({...v,createdAt:v.createdAt?.toDate?.().toISOString()??null});return {activeVersion:m.get('activeVersion')??0,versions:[...(m.exists?[pack({...m.data(),version:m.get('activeVersion')})]:[]),...h.docs.map(d=>pack(d.data()))]};});
+export const getFeeVersionReceipts=onCall({region},async r=>{assertModuleEnabled();await admin(r.auth?.uid);const month=validateMonth(r.data?.month),version=r.data?.version;if(!Number.isSafeInteger(version)||version<1)throw new HttpsError('invalid-argument','Version không hợp lệ');const db=getFirestore(),ref=db.doc(`feeMonths/${month}/versions/v${version}`);if(!(await ref.get()).exists)throw new HttpsError('not-found','Không có version');const rows=await ref.collection('receipts').get();return {rows:rows.docs.map(d=>({...d.data(),id:d.id}))};});
 
 // Recompute on the server; never trust totals submitted by the browser.
-export const updateFeeReceipt=onCall({region},async r=>{
+export const updateFeeReceipt=onCall({region},async r=>{assertModuleEnabled();
  const uid=await admin(r.auth?.uid),month=validateMonth(r.data?.month),childId=id(r.data?.childId);
  const additionalItems=additional(r.data?.additionalItems);
  const revision=r.data?.revision, adjustmentAmount=net(additionalItems), reason=typeof r.data?.reason==='string'?r.data.reason.trim():'';
@@ -75,7 +76,7 @@ export const updateFeeReceipt=onCall({region},async r=>{
 });
 
 // Payment and audit are server-only; receipt and event commit together.
-export const setFeePayment=onCall({region},async r=>{
+export const setFeePayment=onCall({region},async r=>{assertModuleEnabled();
  const uid=await admin(r.auth?.uid),month=validateMonth(r.data?.month),childId=id(r.data?.childId),paid=r.data?.paid,revision=r.data?.revision,reason=String(r.data?.reason??'').trim();
  if(typeof paid!=='boolean'||!Number.isSafeInteger(revision)||(!paid&&!reason)||reason.length>500)throw new HttpsError('invalid-argument','Thông tin thanh toán không hợp lệ');
  const db=getFirestore(),ref=db.doc(`feeReceipts/${childId}_${month}`);
@@ -85,4 +86,4 @@ export const setFeePayment=onCall({region},async r=>{
  const next={paymentStatus:status,paidAmount:paid?amount:0,paidAt:paid?FieldValue.serverTimestamp():null,paidBy:paid?uid:null,revision:revision+1,updatedAt:FieldValue.serverTimestamp(),updatedBy:uid};
  tx.update(ref,next);tx.create(ref.collection('audit').doc(),{action:paid?'payment':'cancelPayment',reason,actor:uid,at:FieldValue.serverTimestamp(),before:{paymentStatus:old.get('paymentStatus'),paidAmount:old.get('paidAmount')??0},after:{paymentStatus:status,paidAmount:next.paidAmount},feeVersion:old.get('feeVersion')??1});return {changed:true};});
 });
-export const getFeeReceiptAudit=onCall({region},async r=>{await admin(r.auth?.uid);const month=validateMonth(r.data?.month),childId=id(r.data?.childId),db=getFirestore();const rows=await db.doc(`feeReceipts/${childId}_${month}`).collection('audit').orderBy('at','desc').limit(100).get();return {rows:await Promise.all(rows.docs.map(async d=>{const a=d.data(),u=await db.doc(`users/${a.actor}`).get();return {...a,id:d.id,actorName:u.get('fullName')??u.get('displayName')??a.actor,at:a.at?.toDate?.().toISOString()??null};}))};});
+export const getFeeReceiptAudit=onCall({region},async r=>{assertModuleEnabled();await admin(r.auth?.uid);const month=validateMonth(r.data?.month),childId=id(r.data?.childId),db=getFirestore();const rows=await db.doc(`feeReceipts/${childId}_${month}`).collection('audit').orderBy('at','desc').limit(100).get();return {rows:await Promise.all(rows.docs.map(async d=>{const a=d.data(),u=await db.doc(`users/${a.actor}`).get();return {...a,id:d.id,actorName:u.get('fullName')??u.get('displayName')??a.actor,at:a.at?.toDate?.().toISOString()??null};}))};});

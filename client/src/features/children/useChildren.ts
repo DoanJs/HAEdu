@@ -2,7 +2,7 @@ import {sharedQuery,sharedDocument} from '../../shared/realtime/sharedSnapshot';
 import {readBank,writeBank,clearBank} from '../../shared/cache/cacheStore';
 import {record} from '../../shared/performance/monitor';
 import {useEffect,useState} from 'react';
-import {collection,doc} from 'firebase/firestore';
+import {collection,doc,query,where} from 'firebase/firestore';
 import {db} from '../../app/firebase';
 import {useAuth} from '../auth/AuthProvider';
 export type Service={version:number;mode:string;billingMode:string;dailyMinutes:number;fee:number;boardingFee:number;effectiveFrom:string;reason?:string};
@@ -30,9 +30,9 @@ export function useChildren(enabled=true,allowCachedPreview=false,keepPreviewSou
   const finish=()=>{settled=true;clearTimeout(timer);};
   const fail=(e:{code?:string})=>{if(!alive)return;void clearBank(uid);log('query error',{code:e.code});finish();publish([],false,'Không thể đọc danh sách trẻ. Vui lòng kiểm tra kết nối và tải lại trang.');};
   if(global){
-   let fresh=false;
-   if(previewSource)void readBank<Child>(uid,'childrenGlobalCache').then(rows=>{if(alive&&!fresh&&rows)publish(rows,true,'',[]);});
-   const stop=sharedQuery(uid,collection(db,'children'),s=>{if(!alive||s.metadata.fromCache||s.metadata.hasPendingWrites)return;fresh=true;log('children snapshot',{count:s.size,fromCache:s.metadata.fromCache});finish();const rows=s.docs.map(d=>({...d.data(),id:d.id} as Child));publish(rows,false);void writeBank(uid,'childrenGlobalCache',rows.map(previewRow));},e=>{fresh=true;fail(e);});
+   
+   // Do not render the previous unrestricted cache before verification.
+   const stop=sharedQuery(uid,query(collection(db,'children'),where('createdBy','==',uid)),s=>{if(!alive||s.metadata.fromCache||s.metadata.hasPendingWrites)return;log('children snapshot',{count:s.size,fromCache:s.metadata.fromCache});finish();const rows=s.docs.map(d=>({...d.data(),id:d.id} as Child));publish(rows,false);},e=>{fail(e);});
    return ()=>{alive=false;clearTimeout(timer);stop();};
   }
   const entries=new Map<string,Entry>();

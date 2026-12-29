@@ -1,19 +1,20 @@
 import {summarize,subAllocation} from './attendanceAggregate';
 import {getFirestore,FieldValue} from 'firebase-admin/firestore';
+function assertModuleEnabled():void{throw new HttpsError('failed-precondition','Tính năng đang tắt trong HAEdu');}
 import {onCall,HttpsError} from 'firebase-functions/v2/https';
 import {personName} from './personName';
 const region='asia-southeast1';
 const validId=(x:unknown):x is string=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x);
 const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const hours=[0.5,1,1.5,2,2.5,3];
-export const getAttendanceTeachers=onCall({region},async r=>{
+export const getAttendanceTeachers=onCall({region},async r=>{assertModuleEnabled();
  if(!r.auth)throw new HttpsError('unauthenticated','Cần đăng nhập');
  const db=getFirestore(),u=await db.doc(`users/${r.auth.uid}`).get();
  if(u.get('status')!=='active'||(!u.get('roleIds')?.includes('teacher')&&!u.get('globalPermissions')?.includes('attendance.write')))throw new HttpsError('permission-denied','Không có quyền');
  const s=await db.collection('users').where('roleIds','array-contains','teacher').get();
  return {teachers:s.docs.filter(d=>d.get('status')==='active').map(d=>({id:d.id,name:personName(d),avatarUrl:typeof d.get('avatarUrl')==='string'?d.get('avatarUrl'):null}))};
 });
-export const saveAttendance=onCall({region},async r=>{
+export const saveAttendance=onCall({region},async r=>{assertModuleEnabled();
  if(!r.auth)throw new HttpsError('unauthenticated','Cần đăng nhập');
  const uid=r.auth.uid,{childId,date,status,revision,teacherId=uid,allocations=[]}=r.data??{};
  if(!validId(childId)||!validId(teacherId)||typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date||date>today()||!['present','absent','excused','unmarked','boarding'].includes(status)||!Number.isSafeInteger(revision)||revision<0||!Array.isArray(allocations))throw new HttpsError('invalid-argument','Dữ liệu không hợp lệ');
@@ -47,7 +48,7 @@ export const saveAttendance=onCall({region},async r=>{
 });
 
 // Resolve only identities referenced by the latest attendance audit records.
-export const getAttendanceHistoryNames=onCall({region},async r=>{
+export const getAttendanceHistoryNames=onCall({region},async r=>{assertModuleEnabled();
  if(!r.auth)throw new HttpsError('unauthenticated','Cần đăng nhập');
  const db=getFirestore(),u=await db.doc(`users/${r.auth.uid}`).get();
  if(u.get('status')!=='active'||!u.get('globalPermissions')?.includes('audit.read'))throw new HttpsError('permission-denied','Không có quyền');

@@ -31,7 +31,7 @@ export function NotificationCenter({onOpen}:{onOpen:(target:NotificationTarget)=
  useEffect(()=>{
   SB([]); if(!uid)return;
   let initialized=false; const seen=new Set<string>(); let watermark=0;
-  return onSnapshot(query(collection(db,'users',uid,'notifications'),orderBy('createdAt','desc'),limit(50)),{includeMetadataChanges:true},snap=>{
+  return onSnapshot(query(collection(db,'users',uid,'ownedNotifications'),orderBy('createdAt','desc'),limit(50)),{includeMetadataChanges:true},snap=>{
    if(snap.metadata.fromCache)return;
    const notices=snap.docs.map(d=>({...d.data(),id:d.id,ownerUid:uid,confirmed:!snap.metadata.fromCache&&!d.metadata.hasPendingWrites} as Notice));
    if(!initialized){initialized=true;for(const n of notices){seen.add(n.id);watermark=Math.max(watermark,n.createdAt?.toMillis()??0);}return;}
@@ -42,9 +42,9 @@ export function NotificationCenter({onOpen}:{onOpen:(target:NotificationTarget)=
   },()=>E('Không thể đồng bộ thông báo mới.'));
  },[uid]);
  useEffect(()=>{if(!banners.length)return;const timer=window.setTimeout(()=>SB(old=>old.slice(0,-1)),8000);return()=>window.clearTimeout(timer)},[banners]);
- useEffect(()=>{U(0);if(!uid)return;return onSnapshot(query(collection(db,'users',uid,'notifications'),where('readAt','==',null),limit(100)),{includeMetadataChanges:true},s=>{U(s.size);if(!s.metadata.fromCache)syncBadge(s.size)},()=>E('Không thể cập nhật số thông báo.'));},[uid]);
+ useEffect(()=>{U(0);if(!uid)return;return onSnapshot(query(collection(db,'users',uid,'ownedNotifications'),where('readAt','==',null),limit(100)),{includeMetadataChanges:true},s=>{U(s.size);if(!s.metadata.fromCache)syncBadge(s.size)},()=>E('Không thể cập nhật số thông báo.'));},[uid]);
  useEffect(()=>()=>syncBadge(0),[uid]);
- useEffect(()=>{R([]);if(!uid||!open)return;S(true);const col=collection(db,'users',uid,'notifications');const q=filter?query(col,where('readAt','==',null),orderBy('createdAt','desc'),limit(countLimit)):query(col,orderBy('createdAt','desc'),limit(countLimit));return onSnapshot(q,{includeMetadataChanges:true},s=>{R(s.docs.map(d=>({...d.data(),id:d.id,ownerUid:uid,confirmed:!s.metadata.fromCache&&!d.metadata.hasPendingWrites} as Notice)).sort((a,b)=>(b.createdAt?.toMillis()??0)-(a.createdAt?.toMillis()??0)));S(false);},()=>{E('Không thể tải thông báo.');S(false);});},[uid,open,filter,countLimit]);
+ useEffect(()=>{R([]);if(!uid||!open)return;S(true);const col=collection(db,'users',uid,'ownedNotifications');const q=filter?query(col,where('readAt','==',null),orderBy('createdAt','desc'),limit(countLimit)):query(col,orderBy('createdAt','desc'),limit(countLimit));return onSnapshot(q,{includeMetadataChanges:true},s=>{R(s.docs.map(d=>({...d.data(),id:d.id,ownerUid:uid,confirmed:!s.metadata.fromCache&&!d.metadata.hasPendingWrites} as Notice)).sort((a,b)=>(b.createdAt?.toMillis()??0)-(a.createdAt?.toMillis()??0)));S(false);},()=>{E('Không thể tải thông báo.');S(false);});},[uid,open,filter,countLimit]);
  useEffect(()=>{if(open&&!dialog.current?.open)dialog.current?.showModal();},[open]);
  useEffect(()=>{if(!uid)return;const q=new URLSearchParams(location.search);const id=q.get("notice");if(!id)return;history.replaceState(null,"",location.pathname);if(q.get("recipient")!==uid)return;O(true);void select({id,type:"",title:""});},[uid]);
  function close(){SS(false);dialog.current?.close();O(false);E('');}

@@ -1,5 +1,6 @@
 import {summarize,subAllocation} from './attendanceAggregate';
 import {getFirestore,FieldValue, type Transaction} from 'firebase-admin/firestore';
+function assertModuleEnabled():void{throw new HttpsError('failed-precondition','Tính năng đang tắt trong HAEdu');}
 import {onCall,HttpsError} from 'firebase-functions/v2/https';
 import {personName} from './personName';
 const event=(action:string,actorId:string,actorName:string,details:Record<string,unknown>={})=>({action,actorId,actorName,at:Date.now(),...details});
@@ -8,7 +9,7 @@ const valid=(x:unknown):x is string=>typeof x==='string'&&/^[\w-]{1,128}$/.test(
 const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'}).format(new Date());
 const fail=(message:string):never=>{throw new HttpsError('failed-precondition',message)};
 async function manager(t:Transaction,uid:string,childId:string){const db=getFirestore();const [u,m,g,c]=await Promise.all([t.get(db.doc(`users/${uid}`)),t.get(db.doc(`childMemberships/${childId}:${uid}`)),t.get(db.doc(`users/${uid}/childGrants/${childId}`)),t.get(db.doc(`children/${childId}`))]);if(u.get('status')!=='active'||!c.exists||(!u.get('globalPermissions')?.includes('attendance.write')&&!(u.get('roleIds')?.includes('teacher')&&m.get('status')==='active'&&m.get('relationship')==='teacher'&&g.get('status')==='active'&&g.get('permissions')?.includes('children.read'))))throw new HttpsError('permission-denied','Không có quyền');return {u,c};}
-export const mutateSubstitute=onCall({region},async r=>{if(!r.auth)throw new HttpsError('unauthenticated','Cần đăng nhập');const uid=r.auth.uid,{action,childId,date,allocations,requestId,reason,revision,teacherId,hours:correctedHours,boarding:correctedBoarding}=r.data??{};const db=getFirestore();return db.runTransaction(async t=>{
+export const mutateSubstitute=onCall({region},async r=>{assertModuleEnabled();if(!r.auth)throw new HttpsError('unauthenticated','Cần đăng nhập');const uid=r.auth.uid,{action,childId,date,allocations,requestId,reason,revision,teacherId,hours:correctedHours,boarding:correctedBoarding}=r.data??{};const db=getFirestore();return db.runTransaction(async t=>{
  if(action==='create'){
  if(!valid(childId)||typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date||!Array.isArray(allocations)||!allocations.length||allocations.length>6)throw new HttpsError('invalid-argument','Dữ liệu không hợp lệ');
  const {u,c}=await manager(t,uid,childId);const a=allocations as {teacherId:string;hours:number;boarding:boolean}[];if(a.some(x=>!x||!valid(x.teacherId)||x.teacherId===uid||typeof x.boarding!=='boolean'||(x.boarding?x.hours!==0:![.5,1,1.5,2,2.5,3].includes(x.hours)))||new Set(a.map(x=>x.teacherId)).size!==a.length||a.reduce((n,x)=>n+x.hours,0)>3||(a.some(x=>x.boarding)&&a.length!==1))fail('Phân bổ không hợp lệ');

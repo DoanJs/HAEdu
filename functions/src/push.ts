@@ -19,7 +19,7 @@ export const managePushDevice=onCall({region},async r=>{
  if(action==='prefs'){if(typeof id!=='string'||!/^[a-f0-9]{64}$/.test(id)||!Array.isArray(prefs)||!prefs.every((x:unknown)=>typeof x==='string'&&categories.includes(x)))throw new HttpsError('invalid-argument','Tùy chọn không hợp lệ');await db().runTransaction(async t=>{const ref=col.doc(id),s=await t.get(ref);if(s.get('uid')!==uid)throw new HttpsError('permission-denied','Không có quyền');t.update(ref,{prefs:[...new Set(prefs)],updatedAt:FieldValue.serverTimestamp()});});return {ok:true};}
  throw new HttpsError('invalid-argument','Thao tác không hợp lệ');
 });
-export const dispatchPushNotification=onDocumentCreated({region,document:'users/{uid}/notifications/{id}',retry:false},async e=>{
+export const dispatchPushNotification=onDocumentCreated({region,document:'users/{uid}/ownedNotifications/{id}',retry:false},async e=>{
  const n=e.data?.data();if(!n||n.readAt)return;const {uid,id}=e.params;const user=await db().doc(`users/${uid}`).get();if(user.get('status')!=='active'||!internalAccess(user.data()))return;
  const devices=await db().collection('pushDevices').where('uid','==',uid).get();const cat=category(String(n.type));
  await Promise.all(devices.docs.filter(d=>!d.get('invalid')&&(d.get('prefs')??[]).includes(cat)).map(async d=>{

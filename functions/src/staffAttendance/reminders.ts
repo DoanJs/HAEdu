@@ -9,7 +9,7 @@ const enabled=true;
 const config={before:10,missingIn:5,missingOut:10,window:15,adminMinute:23*60+45};
 const staff=(u:any)=>u?.status==='active'&&u.roleIds?.some((r:string)=>['teacher','admin'].includes(r));
 async function emit(uid:string,key:string,type:string,title:string,admin=false){
- const user=db().doc(`users/${uid}`), ref=user.collection('notifications').doc(createHash('sha256').update(key).digest('hex'));
+ const user=db().doc(`users/${uid}`), ref=user.collection('ownedNotifications').doc(createHash('sha256').update(key).digest('hex'));
  await db().runTransaction(async tx=>{const [u,n]=await Promise.all([tx.get(user),tx.get(ref)]);if(n.exists||!(admin?u.get('status')==='active'&&u.get('globalPermissions')?.includes('users.manage'):staff(u.data())))return;
  tx.create(ref,{type:`staff.${type}`,title,kind:admin?'staffAttendanceAdmin':'staffAttendance',entityId:uid,childId:'',createdAt:FieldValue.serverTimestamp(),readAt:null});});
 }

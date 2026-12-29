@@ -15,6 +15,7 @@ export const mutateReport=onCall({region:'asia-southeast1'},async r=>{
  const child=await t.get(db.doc(`children/${childId}`)),u=await t.get(db.doc(`users/${uid}`)),g=await t.get(db.doc(`users/${uid}/childGrants/${childId}`));
  if(!child.exists)throw new HttpsError('not-found','Không tìm thấy trẻ');
  const c=await t.get(db.doc(`users/${uid}/centerGrants/${id(child.get('centerId'))}`));
+ if((u.get('roleIds')?.includes('admin')||u.get('globalPermissions')?.includes('children.read')) && child.get('createdBy')!==uid)throw new HttpsError('permission-denied','Không có quyền');
  if(u.get('status')!=='active'||!(u.get('globalPermissions')?.includes(perm)||g.get('status')==='active'&&g.get('permissions')?.includes(perm)||c.get('permissions')?.includes(perm)))throw new HttpsError('permission-denied','Không có quyền');
  const stamp={updatedBy:uid,updatedAt:FieldValue.serverTimestamp()};
  if(action==='create'){

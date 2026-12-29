@@ -15,6 +15,7 @@ export const mutatePlan=onCall({region:'asia-southeast1'},async r=>{
  const child=await t.get(db.doc(`children/${childId}`)),u=await t.get(db.doc(`users/${uid}`)),g=await t.get(db.doc(`users/${uid}/childGrants/${childId}`));
  if(!child.exists)throw new HttpsError('not-found','Không tìm thấy trẻ');
  const c=await t.get(db.doc(`users/${uid}/centerGrants/${id(child.get('centerId'))}`));
+ if((u.get('roleIds')?.includes('admin')||u.get('globalPermissions')?.includes('children.read')) && child.get('createdBy')!==uid)throw new HttpsError('permission-denied','Không có quyền');
  if(u.get('status')!=='active'||!(u.get('globalPermissions')?.includes(perm)||g.get('status')==='active'&&g.get('permissions')?.includes(perm)||c.get('permissions')?.includes(perm)))throw new HttpsError('permission-denied','Không có quyền');
  const month=action==='create'?str(d.month,7):'';
  if(action==='create'&&!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))throw new HttpsError('invalid-argument','Tháng không hợp lệ');

@@ -6,7 +6,7 @@ const store=localforage.createInstance({name:'HAEdu',storeName:'cacheStore',driv
 export type BankKey='fieldsCache'|'targetsCache';
 export type CacheKey=BankKey|'childrenGlobalCache'|'childrenScopedCache'|'teachersCache'|'plansCache'|'reportsCache'|'cartsCache'|'attendanceCache'|'teachingHoursCache'|'substitutesCache'|'tuitionCache';
 type Entry={data:unknown[];lastUpdated:number;schemaVersion:1;ownerUid:string};
-const key=(uid:string,name:CacheKey,scope="active")=>`v1:${uid}:${name}:${encodeURIComponent(scope)}`;
+const key=(uid:string,name:CacheKey,scope="active")=>`v2:${uid}:${name}:${encodeURIComponent(scope)}`;
 const memory=new Map<string,Entry>();
 const persisted=new Map<string,Entry>();
 const inflight=new Map<string,Promise<Entry|null>>();
@@ -32,4 +32,4 @@ export async function writeBank<T>(uid:string,name:CacheKey,data:T[],scope="acti
  // Restrict equality optimization to plain, projected teacher/teaching rows.
  if(((FEATURES.advancedCache&&(name==='teachersCache'||name==='teachingHoursCache'))||(FEATURES.remainingCache&&(name==='substitutesCache'||name==='tuitionCache')))&&previous===memory.get(k)&&valid(previous,uid,name)&&Date.now()-previous.lastUpdated<900000){try{if(JSON.stringify(previous.data)===JSON.stringify(data)){record(`cache.${name}.write`,0,'unchanged');return;}}catch{/* fall through */}}
  memory.set(k,entry);try{await serial(async()=>{if(g===generation(uid)){await store.setItem(k,entry);if(g===generation(uid))persisted.set(k,entry);}});}catch{/* cache optional */}}
-export async function clearBank(uid:string):Promise<void>{closeIdleListeners(uid);generations.set(uid,generation(uid)+1);const prefix=`v1:${uid}:`;for(const k of persisted.keys())if(k.startsWith(prefix))persisted.delete(k);for(const k of memory.keys())if(k.startsWith(prefix))memory.delete(k);for(const k of inflight.keys())if(k.startsWith(prefix))inflight.delete(k);try{await serial(async()=>{for(const k of await store.keys())if(k.startsWith(prefix))await store.removeItem(k);});}catch{/* cache optional */}}
+export async function clearBank(uid:string):Promise<void>{closeIdleListeners(uid);generations.set(uid,generation(uid)+1);const prefix=`v2:${uid}:`;for(const k of persisted.keys())if(k.startsWith(prefix))persisted.delete(k);for(const k of memory.keys())if(k.startsWith(prefix))memory.delete(k);for(const k of inflight.keys())if(k.startsWith(prefix))inflight.delete(k);try{await serial(async()=>{for(const k of await store.keys())if(k.startsWith(prefix))await store.removeItem(k);});}catch{/* cache optional */}}

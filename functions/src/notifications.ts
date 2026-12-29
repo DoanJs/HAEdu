@@ -57,10 +57,11 @@ async function emit(
     [...new Set(recipients)]
       .filter((uid) => uid && uid !== actor)
       .map(async (uid) => {
+        if (!(await allowed(uid, "children.read", childId))) return;
         const user = await db().doc(`users/${uid}`).get();
         if (user.get("status") !== "active" || !internalAccess(user.data())) return;
         // Generic text avoids retaining child names or clinical information after access is revoked.
-        const ref = user.ref.collection("notifications").doc(key);
+        const ref = user.ref.collection("ownedNotifications").doc(key);
         try {
           await ref.create({
             type,
@@ -95,7 +96,7 @@ function professional(kind: "plans" | "reports") {
           (a.status === "pending" && b.status === "draft")
         )
           await send(
-            await admins(`${kind}.approve`),
+            [String((await db().doc(`children/${childId}`).get()).get("createdBy") || "")],
             b.status === "pending" ? "submitted" : "withdrawn",
             `${label} ${b.status === "pending" ? "cần phê duyệt" : "đã thu hồi yêu cầu duyệt"}`,
           );
@@ -221,7 +222,7 @@ export const resolveNotification = onCall({ region }, async (r) => {
     id = r.data?.id;
   if (typeof id !== "string" || !/^[a-f0-9]{64}$/.test(id))
     throw new HttpsError("invalid-argument", "Thông báo không hợp lệ");
-  const n = (await db().doc(`users/${uid}/notifications/${id}`).get()).data();
+  const n = (await db().doc(`users/${uid}/ownedNotifications/${id}`).get()).data();
   if (!n) throw new HttpsError("not-found", "Thông báo không tồn tại");
   const { kind, childId, entityId } = n;
   const parent =
@@ -309,7 +310,7 @@ export const readNotifications = onCall({ region }, async (r) => {
   if (!r.auth) throw new HttpsError("unauthenticated", "Cần đăng nhập");
   const uid = r.auth.uid;
   await activeUser(uid);
-  const col = db().collection(`users/${uid}/notifications`);
+  const col = db().collection(`users/${uid}/ownedNotifications`);
   const id = r.data?.id;
   if (r.data?.all === true) {
     const cutoff = new Date();
