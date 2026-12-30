@@ -76,3 +76,4 @@ export {changeAssessmentStatus,listAssessmentHistory,getAssessmentVersion} from 
 export { exportAssessmentDocument } from "./assessment/export";
 
 export {uploadStaffAttendanceEvidence,retryStaffAttendanceEvidence} from './staffAttendance/evidenceQueue';
+export {ensurePresenceAccess,syncPresenceAccess,summarizeRtdbStatus} from './presenceAccess';

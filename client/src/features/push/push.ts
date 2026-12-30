@@ -1,3 +1,4 @@
+import {leavePresence} from '../presence/pulse';
 import {record,timed} from '../../shared/performance/monitor';
 import {FEATURES} from '../../config/features';
 const messaging=()=>import('firebase/messaging');
@@ -64,7 +65,7 @@ export async function removeDevice(id:string){
 }
 export async function logoutWithPush(){
   const uid=auth.currentUser?.uid;
-  try{await serial(async()=>{const local=localDevice();if(local&&local.uid===uid){if(uid&&enabled(uid))localStorage.setItem(preference(uid),'yes');await manage({action:'remove',id:local.id});localStorage.removeItem(key);}await signOut(auth);});}catch{alert('Không thể hủy nhận thông báo. Kiểm tra kết nối rồi đăng xuất lại.');return;}syncBadge(0);
+  try{await serial(async()=>{const local=localDevice();if(local&&local.uid===uid){if(uid&&enabled(uid))localStorage.setItem(preference(uid),'yes');await manage({action:'remove',id:local.id});localStorage.removeItem(key);}await leavePresence();await signOut(auth);});}catch{alert('Không thể hủy nhận thông báo. Kiểm tra kết nối rồi đăng xuất lại.');return;}syncBadge(0);
 }
 let lastAttempt=0,lastUid='',pending=false;
 let restoreTimer:number|undefined;

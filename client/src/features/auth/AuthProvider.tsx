@@ -1,3 +1,4 @@
+import {useRealtimePresence} from '../presence/pulse';
 import {clearBank} from '../../shared/cache/cacheStore';
 import {record,span} from '../../shared/performance/monitor';
 import {createContext,useContext,useEffect,useState,type ReactNode} from 'react';
@@ -9,6 +10,7 @@ type Session={serverVerified?:boolean;user:User|null;profile:Profile|null;loadin
 const Context=createContext<Session>({user:null,profile:null,loading:true,error:null});
 export function AuthProvider({children}:{children:ReactNode}){
  const [session,setSession]=useState<Session>({user:null,profile:null,loading:true,error:null});
+ useRealtimePresence(session.serverVerified&&session.profile?session.user?.uid:undefined);
  useEffect(()=>{
   const authEnd=span('auth.initial');
   const authStart=performance.now();

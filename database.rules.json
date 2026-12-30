@@ -1,0 +1,26 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "presenceAccess": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "status": {
+      "$uid": {
+        ".read": "auth != null && root.child('presenceAccess').child(auth.uid).child('admin').val() === true && (auth.uid === $uid || root.child('presenceAccess').child(auth.uid).child('super').val() === true || root.child('presenceAccess').child($uid).child('manager').val() === auth.uid)",
+        "connections": {
+          "$session": {
+            ".write": "auth != null && auth.uid === $uid && $session.matches(/^[A-Za-z0-9_-]{20}$/) && (!newData.exists() || (root.child('presenceAccess').child(auth.uid).child('active').val() === true && !data.exists()))",
+            ".validate": "newData.isNumber() && newData.val() === now"
+          }
+        },
+        "lastSeen": {
+          ".write": "auth != null && auth.uid === $uid && newData.exists() && root.child('presenceAccess').child(auth.uid).child('active').val() === true",
+          ".validate": "newData.isNumber() && newData.val() === now"
+        }
+      }
+    }
+  }
+}
