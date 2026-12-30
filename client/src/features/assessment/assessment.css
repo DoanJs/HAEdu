@@ -1,5 +1,5 @@
 .ct-assess{display:grid;gap:20px;min-width:0;color:#263e53}.ct-assess h2,.ct-assess h3,.ct-assess p{margin:0}.ct-assess h2,.ct-assess h3{display:flex;align-items:center;gap:10px}.ct-assess h2{font-size:24px}.ct-assess h3{font-size:17px}.ct-assess-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.ct-assess-heading p,.ct-assess-muted{font-size:13px;color:#64748b;margin-top:5px}.ct-assess button{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px;border:1px solid #efebc7;border-radius:10px;background:#fdfbe8;color:#315e89;font-weight:600;cursor:pointer}.ct-assess button:disabled{opacity:.55;cursor:default}.ct-assess-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.ct-assess-tile{display:grid;gap:8px;padding:18px;border-radius:16px}.ct-assess-tile strong{font-size:30px}.ct-assess-tile span{font-size:13px}.ct-assess .blue{background:#fbf8e0;color:#315e89}.ct-assess .purple{background:#eee7f7;color:#74569c}.ct-assess .amber{background:#f8f1e5;color:#94651d}.ct-assess .green{background:#e1f0e6;color:#397b55}.ct-assess .teal{background:#e3f3ef;color:#26766f}.ct-assess .rose{background:#f8e5ec;color:#a34d65}.ct-assess-panel{background:#fff;border:1px solid #f2f0dd;border-radius:18px;padding:20px;display:grid;gap:16px}.ct-assess-filters{display:flex;gap:10px;flex-wrap:wrap}.ct-assess-filters label{display:flex;align-items:center;gap:8px;border:1px solid #f0eed9;border-radius:10px;padding:0 12px;flex:1;min-width:160px}.ct-assess-filters input{border:0;background:transparent;min-width:0;width:100%;padding:10px 0;outline:none}.ct-assess-filters select{border:1px solid #f0eed9;border-radius:10px;padding:10px;background:white}.ct-assess-empty{display:grid;justify-items:center;gap:10px;padding:32px;color:#71869b;text-align:center}.ct-assess-domains{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ct-assess-domain{display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px}.ct-assess-domain svg{flex-shrink:0}.ct-assess-domain small{display:block;margin-top:4px}.ct-assess-row{display:flex;justify-content:space-between;gap:12px;padding:12px;border-bottom:1px solid #f2f0dd}.ct-assess-error,.ct-assess-notice{padding:12px;border-radius:10px;display:flex;gap:8px;background:#fbe9e7;color:#a34d47}.ct-assess-notice{background:#e1f0e6;color:#397b55}@media(max-width:600px){.ct-assess{gap:12px}.ct-assess-panel{padding:12px}.ct-assess-tile{padding:10px}.ct-assess-tile strong{font-size:24px}.ct-assess-domains{grid-template-columns:1fr}.ct-assess h2{font-size:20px}}
-.ct-assess-tabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid #f0eed9;padding-bottom:10px}.ct-assess-tabs button[aria-pressed=true]{background:#315e89;color:white;border-color:#315e89}.ct-assess-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px}.ct-assess-card{display:grid;gap:14px;padding:16px;border:1px solid #f0eed9;border-radius:16px;background:white;box-shadow:0 3px 12px #315e890b}.ct-card-person{display:flex;gap:12px;align-items:center;min-width:0;overflow-wrap:anywhere}.ct-card-person p{font-size:13px;color:#64748b;margin-top:5px}.ct-card-avatar{display:grid;place-items:center;width:46px;height:46px;flex-shrink:0;border-radius:50%;background:#fbf8e0;color:#315e89}.ct-card-status{justify-self:start;padding:5px 10px;border-radius:8px;font-size:12px;font-weight:600}.ct-assess-editor-modal{box-sizing:border-box;width:min(1080px,calc(100vw - 32px));max-height:92dvh;padding:0;border:1px solid #f0eed9;border-radius:20px;background:#fcfbf5;overflow:auto;overscroll-behavior:contain;box-shadow:0 24px 80px #152c4940}.ct-assess-editor-modal::backdrop{background:#17283e88}.ct-assess-editor-modal>.ct-editor{padding:0 20px 20px}.ct-editor-modal-head{position:sticky;top:0;z-index:3;background:#fff;padding:18px 20px;margin:0 -20px;border-bottom:1px solid #f0eed9}.ct-editor-modal-head button{background:#faf9f0}.ct-assess-editor-modal>.ct-assess-panel{margin:12px}@media(max-width:640px){.ct-assess-editor-modal{width:calc(100vw - 12px);max-height:96dvh;border-radius:14px}.ct-assess-editor-modal>.ct-editor{padding:0 10px 10px}.ct-editor-modal-head{margin:0 -10px;padding:12px 10px}.ct-assess-tabs button{flex:1;font-size:12px}}
+.ct-assess-tabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid #f0eed9;padding-bottom:10px}.ct-assess-tabs button[aria-pressed=true]{background:#315e89;color:white;border-color:#315e89}.ct-assess-editor-modal{box-sizing:border-box;width:min(1080px,calc(100vw - 32px));max-height:92dvh;padding:0;border:1px solid #f0eed9;border-radius:20px;background:#fcfbf5;overflow:auto;overscroll-behavior:contain;box-shadow:0 24px 80px #152c4940}.ct-assess-editor-modal::backdrop{background:#17283e88}.ct-assess-editor-modal>.ct-editor{padding:0 20px 20px}.ct-editor-modal-head{position:sticky;top:0;z-index:3;background:#fff;padding:18px 20px;margin:0 -20px;border-bottom:1px solid #f0eed9}.ct-editor-modal-head button{background:#faf9f0}.ct-assess-editor-modal>.ct-assess-panel{margin:12px}@media(max-width:640px){.ct-assess-editor-modal{width:calc(100vw - 12px);max-height:96dvh;border-radius:14px}.ct-assess-editor-modal>.ct-editor{padding:0 10px 10px}.ct-editor-modal-head{margin:0 -10px;padding:12px 10px}.ct-assess-tabs button{flex:1;font-size:12px}}
 
 /* Phase 07.5.3: compact responsive navigation */
 .ct-assess .ct-assess-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;width:100%;max-width:440px;box-sizing:border-box;padding:5px;border:1px solid #f0eed9;border-radius:13px;background:#faf8eb}
@@ -32,3 +32,62 @@
 .ct-editor .ct-unsaved-actions button{width:100%;min-width:0;min-height:44px;padding:10px 8px;font-size:13px;white-space:nowrap;border-radius:10px}.ct-unsaved-actions svg{flex-shrink:0}
 .ct-editor .ct-unsaved-stay{background:#b59b0f;border-color:#b59b0f;color:#fff}.ct-editor .ct-unsaved-stay:hover{background:#a38b0d}.ct-editor .ct-unsaved-discard{background:#fee2e2;border-color:#fecaca;color:#b91c1c}.ct-editor .ct-unsaved-discard:hover{background:#fecaca}.ct-editor .ct-unsaved-dialog button:focus-visible{outline:2px solid #b59b0f;outline-offset:3px}
 @media(max-width:360px){.ct-unsaved-content{padding:28px 15px 18px}.ct-unsaved-actions{grid-template-columns:1fr}}
+
+/* HAEdu • Thẻ phiếu đánh giá */
+.ct-assess-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,284px),1fr));gap:16px}
+.ct-assess-card{position:relative;display:flex;flex-direction:column;gap:15px;width:100%;max-width:384px;min-width:0;box-sizing:border-box;padding:17px 16px 12px;border-radius:18px;border:1px solid #e2e8ec;background:linear-gradient(145deg,#f3faff,white 54%);box-shadow:0 4px 14px #2549710a;transition:border-color .16s,box-shadow .16s}
+.ct-assess-card[data-state=draft]{background:linear-gradient(145deg,#fff9dc,white 54%);border-color:#efe6bd}
+.ct-assess-card:is(:hover,:focus-within){box-shadow:0 6px 18px #1e498619;border-color:#98bddd}
+.ha-sheet-name,.ha-assessor,.ha-sheet-actions,.ha-sheet-date,.ha-sheet-actions>span{display:flex;align-items:center}
+.ha-sheet-name{gap:12px;min-width:0}
+.ha-sheet-name>div{min-width:0}
+.ha-sheet-avatar{display:grid;place-items:center;background:#dceeff;color:#195895;border:2px solid white;box-shadow:0 0 0 1px #d5e6f4;border-radius:50%;width:46px;height:46px;flex:none;font-size:15px;font-weight:700}
+[data-state=draft] .ha-sheet-avatar{background:#ffec93;color:#795108;box-shadow:0 0 0 1px #f1df97}
+.ha-sheet-name strong{display:block;color:#16385b;font-size:17px;line-height:1.3;overflow-wrap:anywhere}
+.ha-sheet-date{gap:6px;font-size:13px;color:#526879;margin-top:5px;font-variant-numeric:tabular-nums}
+.ha-assessor{gap:7px;font-size:13px;align-items:flex-start;color:#5c6d7d;line-height:1.4}
+.ha-assessor svg,.ha-sheet-date svg{flex:none;color:#487cad}
+.ha-assessor span{flex:none}
+.ha-assessor b{margin-left:auto;text-align:right;min-width:0;overflow-wrap:anywhere;color:#223e5e;font-weight:600}
+.ha-sheet-actions{margin-top:auto;padding-top:11px;border-top:1px solid #e9edf0;gap:6px;justify-content:space-between;flex-wrap:wrap}
+.ha-sheet-actions>span{font-size:12px;gap:5px;background:#e1f7ec;color:#0e714d;padding:6px 9px;border-radius:20px;font-weight:600}
+[data-state=draft] .ha-sheet-actions>span{color:#855809;background:#fff2c0}
+.ct-assess .ha-sheet-actions button{gap:5px;padding:8px 10px;border-radius:10px;min-height:38px;color:#175b95;background:#eaf5ff;border:1px solid #daedff;font-size:13px}
+.ct-assess [data-state=draft] .ha-sheet-actions button{color:#5b470d;background:#ffe878;border-color:#ffe15e}
+.ha-sheet-actions button::after{position:absolute;content:"";inset:0;border-radius:18px}
+@media(max-width:700px){
+ .ct-assess-cards{gap:12px}
+ .ct-assess .ha-sheet-actions button{min-height:42px}
+}
+@media(max-width:415px){
+ .ct-assess-card{padding:14px 12px 10px}
+}
+
+/* HAEdu • Tab và thống kê đầu trang */
+.ct-assess .ct-assess-tabs button[aria-pressed=true]{
+ background:#ffdf48;color:#203d60;box-shadow:0 2px 4px #8b730e15
+}
+.ct-assess .ct-assess-stats{gap:14px}
+.ct-assess .ct-assess-tile{
+ grid-template-columns:auto minmax(0,1fr);align-items:center;gap:2px 14px;
+ padding:14px 18px;border-radius:17px;min-width:0
+}
+.ct-assess-tile>svg{
+ grid-row:1 / 3;background:#ffffffd9;box-sizing:content-box;padding:11px;border-radius:14px
+}
+.ct-assess .ct-assess-tile strong{font-size:26px;line-height:1.08;font-variant-numeric:tabular-nums}
+.ct-assess .ct-assess-tile span{font-weight:600;font-size:13px}
+.ct-assess-tile.blue{background:#eaf5ff;color:#215990}
+.ct-assess-tile.amber{background:#fff4c6;color:#805909}
+.ct-assess-tile.green{background:#e3f7ed;color:#117154}
+.ct-assess-stats + .ct-assess-panel > .ct-assess-heading > button{
+ background:#ffdf48;border-color:#f8d53d;color:#193858;border-radius:12px;font-size:14px;min-height:41px
+}
+.ct-assess-stats + .ct-assess-panel > .ct-assess-heading > button:hover:not(:disabled){background:#ffd52e}
+@media(max-width:700px){
+ .ct-assess .ct-assess-stats{gap:7px}
+ .ct-assess .ct-assess-tile{grid-template-columns:1fr;justify-items:center;text-align:center;padding:10px 3px;gap:4px}
+ .ct-assess-tile>svg{grid-row:auto;width:18px;height:18px;padding:6px;border-radius:10px}
+ .ct-assess .ct-assess-tile strong{font-size:21px}
+ .ct-assess .ct-assess-tile span{font-size:12px}
+}
